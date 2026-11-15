@@ -9,5 +9,5 @@ const (
 	MusicBaseURL  = FilesBaseURL + MusicPrefix
 	UploadsPrefix = "uploads/"
 	MusicPrefix   = "music/"
-	HomeImage     = "6b132935b4d4ec03e56e1bf929f71dbf174922691406c3c522449c657807a75b.jpg"
+	HomeImage     = "187871227535b8a526ea9bab280518e245b28600bc5b8ef8c74c140b093fcb60.jpg"
 )
