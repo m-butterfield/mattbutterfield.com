@@ -1,0 +1,31 @@
+{{ template "base" . }}
+{{ define "head" }}{{ end }}
+{{ define "main" }}
+<div class="section-div">
+  <h1>{{ .MonthName }} {{ .PhotoYear }}</h1>
+  <a href="/photos/{{ .PhotoYear }}">back to {{ .PhotoYear }}</a>
+  {{ range .ImagesInfo }}
+    <div class="image-div">
+      <p>{{ .ImageDate }}</p>
+      {{ template "image" . }}
+      <p>{{ .ImageLocation }}</p>
+      <p>{{ .ImageCaption }}</p>
+      {{ if .ImageCamera }}
+      {{ .ImageCamera }}
+      {{ end }}
+      {{ if .ImageLens }}
+      · {{ .ImageLens }}
+      {{ end }}
+      {{ if .ImageFilm }}
+      · {{ .ImageFilm }}
+      {{ end }}
+      {{ if .ImageTags }}
+        <p>tags:
+          {{ range $i, $tag := .ImageTags }}{{ if $i }}, {{ end }}<a href="/tag/{{ .Name | urlquery }}">{{ .Name }}</a>{{ end }}
+        </p>
+      {{ end }}
+      {{ if $.LoggedIn }}<p><a href="{{ .EditImagePath }}">edit</a></p>{{ end }}
+    </div>
+  {{ end }}
+</div>
+{{ end }}
