@@ -66,7 +66,7 @@ func photosYear(c *gin.Context) {
 	}
 
 	page := makeBasePage(c)
-	page.HideHeader = true
+	page.Bare = true
 	body, err := templateRender("photos/year", &photosYearPage{
 		basePage:  page,
 		PhotoYear: year,

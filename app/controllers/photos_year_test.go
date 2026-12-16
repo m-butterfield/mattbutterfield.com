@@ -55,14 +55,14 @@ func TestPhotosYear(t *testing.T) {
 	if strings.Index(body, "January") > strings.Index(body, "March") || strings.Index(body, "March") > strings.Index(body, "December") {
 		t.Error("Months must be listed in calendar order")
 	}
-	if !strings.Contains(body, "© "+time.Now().Format("2006")) {
-		t.Error("The footer must still show the current year")
-	}
 	if strings.Contains(body, "<script") {
 		t.Error("The year page should not need javascript")
 	}
 	if strings.Contains(body, "<h3>mattbutterfield.com</h3>") || strings.Contains(body, `<a href="/heatmap">`) {
 		t.Error("The year page must not show the site header")
+	}
+	if strings.Contains(body, `id="footer"`) {
+		t.Error("The year page must not show the footer")
 	}
 }
 
@@ -169,6 +169,12 @@ func TestPhotosMonth(t *testing.T) {
 	}
 	if !strings.Contains(body, "<h3>mattbutterfield.com</h3>") {
 		t.Error("The month page should still show the site header")
+	}
+	if !strings.Contains(body, `id="footer"`) {
+		t.Error("The month page should still show the footer")
+	}
+	if !strings.Contains(body, "© "+time.Now().Format("2006")) {
+		t.Error("The footer must still show the current year")
 	}
 }
 
