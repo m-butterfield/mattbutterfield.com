@@ -9,10 +9,12 @@
   </head>
   <body>
     <div id="body-div">
+      {{ if not .HideHeader }}
       <div class="section-div">
         <h3>mattbutterfield.com</h3>
         <a href="/">home</a> | <a href="/heatmap">heatmap</a> | <a href="/music">music</a> | <a href="/photos">photos</a>{{ if .LoggedIn }} | <a href="/admin">admin</a>{{ end }}
       </div>
+      {{ end }}
       {{ template "main" . }}
       <div id="footer">
         <a target="_blank" href="https://github.com/m-butterfield/mattbutterfield.com">view source code</a> |

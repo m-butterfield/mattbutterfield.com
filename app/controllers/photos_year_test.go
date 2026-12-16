@@ -61,6 +61,9 @@ func TestPhotosYear(t *testing.T) {
 	if strings.Contains(body, "<script") {
 		t.Error("The year page should not need javascript")
 	}
+	if strings.Contains(body, "<h3>mattbutterfield.com</h3>") || strings.Contains(body, `<a href="/heatmap">`) {
+		t.Error("The year page must not show the site header")
+	}
 }
 
 func TestPhotosYearTrailingSlash(t *testing.T) {
@@ -163,6 +166,9 @@ func TestPhotosMonth(t *testing.T) {
 	}
 	if strings.Contains(body, "<script") {
 		t.Error("The month page should not need javascript")
+	}
+	if !strings.Contains(body, "<h3>mattbutterfield.com</h3>") {
+		t.Error("The month page should still show the site header")
 	}
 }
 

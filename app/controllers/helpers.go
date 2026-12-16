@@ -115,6 +115,7 @@ type basePage struct {
 	ImagesBaseURL string
 	Year          string
 	LoggedIn      bool
+	HideHeader    bool
 }
 
 type singleImagePage struct {
