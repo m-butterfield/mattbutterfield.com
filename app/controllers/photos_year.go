@@ -104,8 +104,10 @@ func photosMonth(c *gin.Context) {
 		imagesInfo = append(imagesInfo, getImageInfo(image))
 	}
 
+	page := makeBasePage(c)
+	page.Bare = true
 	body, err := templateRender("photos/month", &photosMonthPage{
-		basePage:   makeBasePage(c),
+		basePage:   page,
 		PhotoYear:  year,
 		MonthName:  month.String(),
 		ImagesInfo: imagesInfo,

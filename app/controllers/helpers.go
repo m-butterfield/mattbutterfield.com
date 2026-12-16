@@ -115,7 +115,7 @@ type basePage struct {
 	ImagesBaseURL string
 	Year          string
 	LoggedIn      bool
-	Bare          bool // no site header or footer
+	Bare          bool // standalone page: no site header or footer
 }
 
 type singleImagePage struct {

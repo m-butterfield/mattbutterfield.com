@@ -77,6 +77,18 @@ code {
   tab-size: 4;
 }
 
+body.bare {
+  margin: 0;
+}
+
+body.bare #body-div {
+  padding-bottom: 0;
+}
+
+body.bare .image-div:last-child {
+  margin-bottom: 0;
+}
+
 .photo-filters {
   display: flex;
   gap: 0.5rem;

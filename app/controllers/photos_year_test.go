@@ -64,6 +64,9 @@ func TestPhotosYear(t *testing.T) {
 	if strings.Contains(body, `id="footer"`) {
 		t.Error("The year page must not show the footer")
 	}
+	if !strings.Contains(body, `<body class="bare">`) {
+		t.Error("The year page must be marked bare so the footer spacing is removed")
+	}
 }
 
 func TestPhotosYearTrailingSlash(t *testing.T) {
@@ -167,14 +170,14 @@ func TestPhotosMonth(t *testing.T) {
 	if strings.Contains(body, "<script") {
 		t.Error("The month page should not need javascript")
 	}
-	if !strings.Contains(body, "<h3>mattbutterfield.com</h3>") {
-		t.Error("The month page should still show the site header")
+	if strings.Contains(body, "<h3>mattbutterfield.com</h3>") || strings.Contains(body, `<a href="/heatmap">`) {
+		t.Error("The month page must not show the site header")
 	}
-	if !strings.Contains(body, `id="footer"`) {
-		t.Error("The month page should still show the footer")
+	if strings.Contains(body, `id="footer"`) {
+		t.Error("The month page must not show the footer")
 	}
-	if !strings.Contains(body, "© "+time.Now().Format("2006")) {
-		t.Error("The footer must still show the current year")
+	if !strings.Contains(body, `<body class="bare">`) {
+		t.Error("The month page must be marked bare so the footer spacing is removed")
 	}
 }
 

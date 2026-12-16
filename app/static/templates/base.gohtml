@@ -7,7 +7,7 @@
     {{ template "head" . }}
     <link rel="stylesheet" href="/css/app.css">
   </head>
-  <body>
+  <body{{ if .Bare }} class="bare"{{ end }}>
     <div id="body-div">
       {{ if not .Bare }}
       <div class="section-div">
