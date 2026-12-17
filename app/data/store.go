@@ -26,6 +26,7 @@ type Store interface {
 	GetAllTags() ([]*Tag, error)
 	GetTagsByNames([]string) ([]*Tag, error)
 	GetImagesByTag([]string, time.Time, int) ([]*Image, error)
+	GetImagesByTagBetween(string, time.Time, time.Time) ([]*Image, error)
 }
 
 func Connect() (Store, error) {

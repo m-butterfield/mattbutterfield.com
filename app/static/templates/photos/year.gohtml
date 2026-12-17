@@ -1,0 +1,12 @@
+{{ template "base" . }}
+{{ define "head" }}{{ end }}
+{{ define "main" }}
+<div class="section-div">
+  <h1>{{ .PhotoYear }} film photos</h1>
+  <ul>
+    {{ range .Months }}
+    <li><a href="{{ .Path }}">{{ .Name }}</a></li>
+    {{ end }}
+  </ul>
+</div>
+{{ end }}
