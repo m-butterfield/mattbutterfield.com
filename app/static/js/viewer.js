@@ -752,6 +752,17 @@
       return;
     }
     if (e.altKey) return;
+    const here = photos[current];
+    const arrows = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    if (here.scale > 1.01 && arrows[e.key]) {
+      e.preventDefault();
+      const [x, y] = arrows[e.key];
+      here.tx += x * vw * 0.2;
+      here.ty += y * vh * 0.2;
+      clampPan(here);
+      render(true);
+      return;
+    }
     if (e.key === "ArrowRight") {
       usedGestures = true;
       dismissHint();
