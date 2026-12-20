@@ -232,7 +232,7 @@ img.no-js {
 }
 
 .nav {
-  display: none;
+  display: flex;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -263,12 +263,6 @@ img.no-js {
 
 #next {
   right: calc(env(safe-area-inset-right, 0px) + 16px);
-}
-
-@media (pointer: fine) {
-  .nav:not([hidden]) {
-    display: flex;
-  }
 }
 
 #info-toggle {
