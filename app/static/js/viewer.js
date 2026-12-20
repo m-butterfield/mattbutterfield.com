@@ -398,11 +398,9 @@
   });
 
   let idleTimer = 0;
-  let touchRevealed = false;
   function wake(e) {
     const touch = e && e.pointerType && e.pointerType !== "mouse";
     if (e && e.type === "pointermove" && touch) return;
-    if (e && e.type === "pointerdown") touchRevealed = touch && viewer.classList.contains("idle");
     viewer.classList.remove("idle");
     clearTimeout(idleTimer);
     idleTimer = setTimeout(
@@ -695,8 +693,6 @@
   viewer.addEventListener("pointercancel", (e) => endPointer(e, true));
 
   function onTap(x, y, pointerType) {
-    // A tap on hidden controls only brings them back.
-    if (touchRevealed) return;
     toggleZoom(x, y, pointerType);
   }
 
