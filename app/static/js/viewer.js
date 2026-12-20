@@ -107,7 +107,9 @@
       renderQueued = false;
       const animated = renderAnimate;
       renderAnimate = false;
-      viewer.classList.toggle("zoomed", photos[current].scale > 1.01);
+      const here = photos[current];
+      viewer.classList.toggle("zoomed", here.scale > 1.01);
+      viewer.classList.toggle("no-zoom", here.scale <= 1.01 && !(canZoom(here) && realSize(here, "mouse") > 1.05));
       const pull = clamp(dismissY / vh, 0, 1);
       viewer.classList.toggle("dismissing", pull > 0);
       viewer.style.transition = animated ? "background-color 0.3s" : "none";
@@ -335,6 +337,7 @@
     paintProgress(p);
     showFull(p);
     onReady(p);
+    render(false);
     pump();
   }
 
@@ -489,7 +492,12 @@
     render(true);
   }
 
-  // Full size is one photo pixel per CSS pixel with a mouse, per device pixel on touch.
+  // Real size is one photo pixel per CSS pixel with a mouse, per device pixel on touch.
+  function realSize(p, pointerType) {
+    const dpr = pointerType === "mouse" ? 1 : window.devicePixelRatio || 1;
+    return p.nw / (dpr * fitSize(p).w);
+  }
+
   function toggleZoom(px, py, pointerType) {
     const p = photos[current];
     if (!canZoom(p)) return;
@@ -498,12 +506,8 @@
       resetZoom(p);
       return;
     }
-    const fit = fitSize(p);
-    const fill = Math.max(vw / fit.w, vh / fit.h);
-    const dpr = pointerType === "mouse" ? 1 : window.devicePixelRatio || 1;
-    const natural = p.nw / (dpr * fit.w);
-    const target = natural > 1.05 ? natural : clamp(fill, 2, maxScale(p));
-    zoomAt(p, px, py, target, true);
+    const target = realSize(p, pointerType);
+    if (target > 1.05) zoomAt(p, px, py, target, true);
   }
 
   function stepZoom(factor) {
@@ -756,6 +760,9 @@
       usedGestures = true;
       dismissHint();
       goTo(current - 1);
+    } else if (e.key === "z") {
+      dismissHint();
+      toggleZoom(vw / 2, vh / 2, "mouse");
     } else if (e.key === "i") {
       setInfo(info.hidden);
     } else if (e.key === "Escape") {

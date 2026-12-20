@@ -233,6 +233,10 @@ img.no-js {
   #viewer.zoomed #stage {
     cursor: zoom-out;
   }
+
+  #viewer.no-zoom #stage {
+    cursor: default;
+  }
 }
 
 .nav {
