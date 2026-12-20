@@ -433,6 +433,7 @@
     } catch (e) {
     }
   }
+  info.addEventListener("click", () => setInfo(false));
   infoToggle.addEventListener("click", () => {
     dismissHint();
     setInfo(info.hidden);
@@ -546,7 +547,7 @@
   }
 
   viewer.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button")) return;
+    if (e.target.closest("a, button, #info p")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     dismissHint();
     settle();

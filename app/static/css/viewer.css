@@ -313,7 +313,10 @@ img.no-js {
 }
 
 #info p {
+  width: fit-content;
   margin: 0;
+  pointer-events: auto;
+  cursor: pointer;
   max-width: 40em;
   opacity: 0.85;
 }
@@ -334,7 +337,8 @@ img.no-js {
 }
 
 #viewer.idle,
-#viewer.idle #stage {
+#viewer.idle #stage,
+#viewer.idle #info p {
   cursor: none;
 }
 
