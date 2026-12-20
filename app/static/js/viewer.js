@@ -644,6 +644,8 @@
       if (pointers.size === 1) {
         startPan(pointers.values().next().value);
         gesture.moved = true;
+        // The finger left over from a pinch only pans; it never swipes or closes.
+        gesture.zoomed = true;
       } else {
         gesture = null;
       }
