@@ -47,7 +47,6 @@ func TestPhotosViewer(t *testing.T) {
 		t.Fatalf("Unexpected response: status=%d query calls=%d", w.Code, calls)
 	}
 	body := w.Body.String()
-	// Number 2 is the second photo, which is index 1.
 	if !strings.Contains(body, `data-start="1"`) {
 		t.Error("Viewer must start on the photo that was asked for")
 	}
@@ -56,7 +55,6 @@ func TestPhotosViewer(t *testing.T) {
 	}
 	last := -1
 	for _, id := range []string{"one", "two", "three"} {
-		// The original is what gets shown; the preview only stands in for it while it loads.
 		src := `data-src="` + lib.ImagesBaseURL + id + `.jpg"`
 		preview := `data-preview="` + lib.ImagesBaseURL + id + `_preview.jpg"`
 		i := strings.Index(body, src)
@@ -74,8 +72,7 @@ func TestPhotosViewer(t *testing.T) {
 	if !strings.Contains(body, `data-alt="a &#34;quoted&#34; &lt;b&gt;caption&lt;/b&gt;"`) {
 		t.Error("Captions must be escaped")
 	}
-	// Each photo carries its details for the (i) button, like the photo pages show.
-	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p>March 2 2019</p>`, `<p>Lake Huron</p>`, `<p>Camera: Hasselblad</p>`, `<p>Film: Portra 400</p>`, `<p>March 9 2019</p>`} {
+	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p>2019/03/02</p>`, `<p>Lake Huron</p>`, `<p>Camera: Hasselblad</p>`, `<p>Film: Portra 400</p>`, `<p>2019/03/09</p>`} {
 		if !strings.Contains(body, detail) {
 			t.Errorf("Missing photo detail: %s", detail)
 		}
@@ -83,8 +80,8 @@ func TestPhotosViewer(t *testing.T) {
 	if strings.Contains(body, "Lens:") {
 		t.Error("Details that aren't set must be left out")
 	}
-	if strings.Index(body, "first caption</p>") > strings.Index(body, "<p>March 2 2019</p>") || strings.Index(body, "<p>Lake Huron</p>") > strings.Index(body, "<p>Camera: Hasselblad</p>") {
-		t.Error("Details must be caption, date, location, then camera, lens and film")
+	if strings.Index(body, "first caption</p>") > strings.Index(body, "<p>Lake Huron</p>") || strings.Index(body, "<p>Lake Huron</p>") > strings.Index(body, "<p>2019/03/02</p>") || strings.Index(body, "<p>2019/03/02</p>") > strings.Index(body, "<p>Camera: Hasselblad</p>") {
+		t.Error("Details must be caption, location, date, then camera, lens and film")
 	}
 	if !strings.Contains(body, `id="info-toggle"`) {
 		t.Error("Missing the button that shows photo details")
@@ -121,7 +118,6 @@ func TestPhotosViewerOutOfRange(t *testing.T) {
 		}
 	}
 
-	// A year without film photos has nothing to view.
 	ds = &testStore{
 		getImagesByTagBetween: func(string, time.Time, time.Time) ([]*data.Image, error) {
 			return []*data.Image{}, nil
@@ -138,7 +134,7 @@ func TestPhotosViewerOutOfRange(t *testing.T) {
 func TestPhotosViewerInvalidPaths(t *testing.T) {
 	originalStore := ds
 	t.Cleanup(func() { ds = originalStore })
-	// The store has no query set, so reaching it would panic.
+	// Panics if the store is reached.
 	ds = &testStore{}
 
 	for _, path := range []string{
@@ -150,7 +146,6 @@ func TestPhotosViewerInvalidPaths(t *testing.T) {
 		"/photos/2019/1.5",
 		"/photos/2019/99999999999999999999",
 		"/photos/abcd/1",
-		// Month pages and month viewers are gone.
 		"/photos/2019/03",
 		"/photos/2019/03/1",
 	} {

@@ -12,10 +12,9 @@ import (
 )
 
 type viewerPhoto struct {
-	Src     string // the original, full resolution file
-	Preview string // the smaller version, shown while the original downloads
-	Alt     string
-	// Shown on request at the bottom of the photo, like on the photo pages.
+	Src      string // the original, full resolution file
+	Preview  string // the smaller version, shown while the original downloads
+	Alt      string
 	Caption  string
 	Date     string
 	Location string
@@ -32,9 +31,6 @@ type photosViewerPage struct {
 	Photos     []*viewerPhoto
 }
 
-// photosViewer is the full screen viewer for one year of film photos. It gets
-// every photo of the year so it can swipe between them, and starts on photo
-// number :number (counting from 1, in the same order as the year grid).
 func photosViewer(c *gin.Context) {
 	year, yearOK := parseYear(c.Param("year"))
 	number, numberOK := parsePhotoNumber(c.Param("number"))
@@ -60,7 +56,7 @@ func photosViewer(c *gin.Context) {
 			Preview:  lib.ImagesBaseURL + image.PreviewID,
 			Alt:      photoAlt(image.Caption, i, len(images)),
 			Caption:  image.Caption,
-			Date:     image.CreatedAt.Format(dateDisplayLayout),
+			Date:     image.CreatedAt.Format("2006/01/02"),
 			Location: image.Location,
 			Camera:   image.Camera,
 			Lens:     image.Lens,
@@ -84,18 +80,15 @@ func photosViewer(c *gin.Context) {
 	c.Render(200, body)
 }
 
-// filmPhotosOfYear returns every film photo taken in year, oldest first.
 func filmPhotosOfYear(year int) ([]*data.Image, error) {
 	start := time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC)
 	return ds.GetImagesByTagBetween(filmTag, start, start.AddDate(1, 0, 0))
 }
 
-// photoViewerPath is where photo number n (from 1) of a year opens.
 func photoViewerPath(year int, n int) string {
 	return fmt.Sprintf("/photos/%d/%d", year, n)
 }
 
-// photoAlt is a photo's caption, or "Photo 3 of 24" when it has none.
 func photoAlt(caption string, i, count int) string {
 	if caption != "" {
 		return caption
@@ -103,8 +96,6 @@ func photoAlt(caption string, i, count int) string {
 	return fmt.Sprintf("Photo %d of %d", i+1, count)
 }
 
-// parsePhotoNumber only accepts a plain number from 1, like 7: no sign, no
-// leading zeros.
 func parsePhotoNumber(s string) (int, bool) {
 	n, err := strconv.Atoi(s)
 	if err != nil || n < 1 || strconv.Itoa(n) != s {

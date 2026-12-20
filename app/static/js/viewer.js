@@ -1,19 +1,15 @@
-// Full screen photo viewer: swipe between photos, pinch or tap to zoom,
-// drag to look around. Every photo is downloaded at full resolution, with a
-// progress bar until it has arrived.
 (() => {
   "use strict";
 
   const viewer = document.getElementById("viewer");
   if (!viewer) return;
 
-  // While the full resolution photo downloads, show the (already cached) small
-  // version underneath the progress bar. Set to false for just a black screen.
+  // Show the cached preview while the original downloads.
   const SHOW_PREVIEW_WHILE_LOADING = true;
 
-  const GAP = 24; // px between neighbouring photos while swiping
-  const TAP_SLOP = 8; // px a finger may move and still count as a tap
-  const PROGRESS_DELAY_MS = 150; // don't flash a bar for photos that load instantly
+  const GAP = 24;
+  const TAP_SLOP = 8;
+  const PROGRESS_DELAY_MS = 150;
   const HINT_KEY = "viewerHintSeen";
 
   const stage = document.getElementById("stage");
@@ -34,15 +30,15 @@
       src: li.dataset.src,
       preview: li.dataset.preview,
       alt: li.dataset.alt,
-      details: li.innerHTML, // caption, place, date and gear, escaped by the server
-      status: "idle", // idle | loading | ready | error
-      token: 0, // bumped whenever a load starts or is abandoned
-      ctl: null, // AbortController of the running download
+      details: li.innerHTML, // escaped by the server
+      status: "idle",
+      token: 0, // bumped to abandon a load
+      ctl: null,
       blobUrl: null,
-      img: null, // the decoded full resolution <img>
-      nw: 0, // natural size of the full resolution photo
+      img: null,
+      nw: 0,
       nh: 0,
-      progress: 0, // 0..1, or null when unknown
+      progress: 0, // 0..1, or null if unknown
       progressTimer: 0,
       slide: null,
       pan: null,
@@ -58,7 +54,9 @@
   const startIndex = current;
   let vw = 0;
   let vh = 0;
-  let dragX = 0; // how far the strip of photos is dragged sideways right now
+  let dragX = 0;
+  let dismissX = 0;
+  let dismissY = 0;
   let usedGestures = false;
 
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
@@ -68,9 +66,6 @@
     vh = viewer.clientHeight;
   }
 
-  // ---------------------------------------------------------------- layout
-
-  // Where the photo sits on screen at scale 1 (object-fit: contain).
   function fitSize(p) {
     const ratio = p.nw / p.nh;
     const w = Math.min(vw, vh * ratio);
@@ -80,11 +75,9 @@
   function maxScale(p) {
     const fit = fitSize(p);
     const dpr = window.devicePixelRatio || 1;
-    // Far enough to see single pixels of the original.
     return clamp((2 * p.nw) / (dpr * fit.w), 4, 24);
   }
 
-  // How far the photo may be moved at a scale before its edge enters the screen.
   function bounds(p, scale) {
     if (!p.nw) return { x: 0, y: 0 };
     const fit = fitSize(p);
@@ -103,7 +96,6 @@
   let renderQueued = false;
   let renderAnimate = false;
 
-  // Batches updates to one per frame. A frame that asks for animation wins.
   function render(animate) {
     renderAnimate = renderAnimate || !!animate;
     if (renderQueued) return;
@@ -113,19 +105,30 @@
       const animated = renderAnimate;
       renderAnimate = false;
       viewer.classList.toggle("zoomed", photos[current].scale > 1.01);
+      const pull = clamp(dismissY / vh, 0, 1);
+      viewer.classList.toggle("dismissing", pull > 0);
+      viewer.style.transition = animated ? "background-color 0.3s" : "none";
+      // Fades toward the grid page's background.
+      const c = Math.round(44 * Math.min(pull * 2, 1));
+      viewer.style.backgroundColor = "rgb(" + c + "," + c + "," + c + ")";
       for (const p of photos) {
         if (!p.slide) continue;
-        const x = (p.i - current) * (vw + GAP) + dragX;
+        let x = (p.i - current) * (vw + GAP) + dragX;
+        let y = 0;
+        let s = 1;
+        if (p.i === current) {
+          x += dismissX;
+          y = dismissY;
+          s = 1 - pull * 0.4;
+        }
         p.slide.classList.toggle("animate", animated);
-        p.slide.style.transform = "translate3d(" + x + "px,0,0)";
+        p.slide.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + s + ")";
         p.pan.classList.toggle("animate", animated);
         p.pan.style.transform = "translate(" + p.tx + "px," + p.ty + "px) scale(" + p.scale + ")";
       }
     });
   }
 
-  // Anything still animating jumps to where it is heading (our state already
-  // holds the destination) so a new touch always starts from a known place.
   function settle() {
     for (const p of photos) {
       if (!p.slide) continue;
@@ -140,8 +143,6 @@
       p.pan.style.transform = "translate(" + p.tx + "px," + p.ty + "px) scale(" + p.scale + ")";
     }
   }
-
-  // --------------------------------------------------------------- loading
 
   function mount(p) {
     const slide = document.createElement("div");
@@ -181,7 +182,6 @@
     p.pan = null;
   }
 
-  // Throws away what was downloaded for a photo that is no longer near.
   function release(p) {
     p.token++;
     if (p.ctl) p.ctl.abort();
@@ -213,7 +213,6 @@
     p.img.alt = p.alt;
     p.img.draggable = false;
     p.pan.appendChild(p.img);
-    // Take the small version away once the sharp one is on screen.
     requestAnimationFrame(() => {
       const preview = p.pan && p.pan.querySelector("img.preview");
       if (preview) preview.remove();
@@ -238,9 +237,7 @@
     p.slide.appendChild(box);
   }
 
-  // Downloads the original while reporting progress. Needs the image host to
-  // allow cross origin requests; if it doesn't, falls back to a plain <img>
-  // load, which works but can only show an unspecific "loading" bar.
+  // Progress needs CORS on the image host; without it, falls back to a plain <img>.
   async function download(p) {
     const token = ++p.token;
     p.status = "loading";
@@ -293,7 +290,7 @@
       } catch (err) {
         if (stale()) return;
         if (!(err instanceof TypeError)) throw err;
-        // Blocked or offline: let the browser load it the ordinary way.
+        // Blocked by CORS, or offline.
         p.progress = null;
         paintProgress(p);
         url = p.src;
@@ -332,8 +329,6 @@
     pump();
   }
 
-  // The photo being looked at comes first; its neighbours follow once it is
-  // here, so they never compete with it for bandwidth.
   function pump() {
     const here = photos[current];
     if (here.status === "idle") download(here);
@@ -344,7 +339,6 @@
     }
   }
 
-  // Keeps the photo and its two neighbours on hand and drops everything else.
   function syncWindow() {
     for (const p of photos) {
       const near = Math.abs(p.i - current) <= 1;
@@ -353,8 +347,6 @@
     }
     pump();
   }
-
-  // ------------------------------------------------------------ navigation
 
   function updateChrome() {
     counter.textContent = count > 1 ? current + 1 + " / " + count : "";
@@ -365,7 +357,6 @@
     try {
       history.replaceState(null, "", pathPrefix + (current + 1));
     } catch (e) {
-      // Not worth failing over.
     }
   }
 
@@ -379,7 +370,6 @@
     if (i !== current) {
       current = i;
       updateChrome();
-      // A zoomed photo goes back to fitting the screen after it has slid away.
       setTimeout(() => {
         if (left.i !== current && (left.scale !== 1 || left.tx || left.ty)) {
           left.scale = 1;
@@ -395,7 +385,6 @@
   }
 
   function close() {
-    // Land on the year grid next to the photo that was being looked at.
     location.replace(backPath + "#p" + current);
   }
 
@@ -408,8 +397,6 @@
     goTo(current + 1);
   });
 
-  // With a mouse, hide the controls (and the cursor) once it has been still
-  // for a moment, unless it is resting on one of them. Any move brings them back.
   const IDLE_MS = 2000;
   let idleTimer = 0;
   function wake(e) {
@@ -430,14 +417,12 @@
     wake();
   }
 
-  // Browsers without overflow: clip can still scroll the viewer, for example
-  // to bring a focused button into view. Keep it where it belongs.
+  // Fallback for browsers without overflow: clip.
   viewer.addEventListener("scroll", () => {
     viewer.scrollLeft = 0;
     viewer.scrollTop = 0;
   });
 
-  // The details show unless they've been turned off, and the choice is remembered.
   const INFO_KEY = "viewerShowInfo";
   function setInfo(show) {
     info.hidden = !show;
@@ -446,7 +431,6 @@
     try {
       localStorage.setItem(INFO_KEY, show ? "1" : "0");
     } catch (e) {
-      // Private browsing: it just won't be remembered.
     }
   }
   infoToggle.addEventListener("click", () => {
@@ -457,7 +441,6 @@
   try {
     showInfo = localStorage.getItem(INFO_KEY) !== "0";
   } catch (e) {
-    // Private browsing: show them.
   }
   info.hidden = !showInfo;
   infoToggle.setAttribute("aria-pressed", String(showInfo));
@@ -468,13 +451,10 @@
     close();
   });
 
-  // ------------------------------------------------------------------ zoom
-
   function canZoom(p) {
     return p.status === "ready";
   }
 
-  // Zooms so the point under (px, py) stays where it is.
   function zoomAt(p, px, py, scale, animate) {
     const s = clamp(scale, 1, maxScale(p));
     const cx = px - vw / 2;
@@ -495,11 +475,7 @@
     render(true);
   }
 
-  // A click or tap zooms in on (px, py) to full size, or back out to fit if
-  // already zoomed. With a mouse, full size is one pixel of the photo per pixel
-  // of the page, like a browser showing an image on its own; on a touch screen
-  // it is one pixel of the photo per pixel of the screen, which is less extreme
-  // on a phone's dense, narrow display.
+  // Full size is one photo pixel per CSS pixel with a mouse, per device pixel on touch.
   function toggleZoom(px, py, pointerType) {
     const p = photos[current];
     if (!canZoom(p)) return;
@@ -516,7 +492,6 @@
     zoomAt(p, px, py, target, true);
   }
 
-  // Cmd/Ctrl + and - zoom in steps around the middle of the screen, and 0 fits.
   function stepZoom(factor) {
     const p = photos[current];
     if (!canZoom(p)) return;
@@ -530,9 +505,7 @@
     zoomAt(p, vw / 2, vh / 2, s, true);
   }
 
-  // --------------------------------------------------------------- gesture
-
-  const pointers = new Map(); // pointerId -> {x, y}
+  const pointers = new Map();
   let gesture = null;
 
   function twoPointers() {
@@ -548,10 +521,9 @@
       sy: pt.y,
       tx0: p.tx,
       ty0: p.ty,
-      // Dragging a zoomed photo only looks around it; it never turns the page.
       zoomed: p.scale > 1.01,
       moved: false,
-      samples: [{ t: performance.now(), x: pt.x }],
+      samples: [{ t: performance.now(), x: pt.x, y: pt.y }],
     };
   }
 
@@ -582,7 +554,6 @@
     try {
       viewer.setPointerCapture(e.pointerId);
     } catch (err) {
-      // Not fatal.
     }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
@@ -608,7 +579,7 @@
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const mx = (a.x + b.x) / 2;
       const my = (a.y + b.y) / 2;
-      // Below 1 is allowed while the fingers are down; it springs back after.
+      // Below 1 is allowed mid-pinch; it springs back on release.
       const s = clamp((gesture.s0 * d) / gesture.d0, 0.6, maxScale(p));
       const qx = (gesture.mx0 - vw / 2 - gesture.tx0) / gesture.s0;
       const qy = (gesture.my0 - vh / 2 - gesture.ty0) / gesture.s0;
@@ -627,20 +598,26 @@
       if (Math.hypot(dx, dy) < TAP_SLOP) return;
       gesture.moved = true;
       usedGestures = true;
+      gesture.dismiss = !gesture.zoomed && dy > Math.abs(dx);
     }
 
-    // A zoomed photo moves with the finger and stops at its edges. Otherwise the
-    // drag moves the strip of photos to turn the page.
+    const now = performance.now();
+    gesture.samples.push({ t: now, x: pt.x, y: pt.y });
+    while (gesture.samples.length > 2 && now - gesture.samples[0].t > 120) gesture.samples.shift();
+
+    if (gesture.dismiss) {
+      dismissX = dx;
+      dismissY = Math.max(dy, 0);
+      render(false);
+      return;
+    }
+
     const b = bounds(p, p.scale);
     const wantX = gesture.tx0 + dx;
     p.tx = clamp(wantX, -b.x, b.x);
     p.ty = clamp(gesture.ty0 + dy, -b.y, b.y);
     dragX = gesture.zoomed ? 0 : wantX - p.tx;
     if ((current === 0 && dragX > 0) || (current === count - 1 && dragX < 0)) dragX *= 0.3;
-
-    const now = performance.now();
-    gesture.samples.push({ t: now, x: pt.x });
-    while (gesture.samples.length > 2 && now - gesture.samples[0].t > 120) gesture.samples.shift();
     render(false);
   });
 
@@ -652,7 +629,6 @@
 
     if (g && g.kind === "pinch") {
       if (pointers.size === 1) {
-        // One finger left: carry on panning from where it is.
         startPan(pointers.values().next().value);
         gesture.moved = true;
       } else {
@@ -678,11 +654,22 @@
       return;
     }
 
-    // Decide whether the strip of photos has been moved far or fast enough.
     const first = g.samples[0];
     const last = g.samples[g.samples.length - 1];
     const dt = last.t - first.t;
-    const velocity = dt > 0 ? (last.x - first.x) / dt : 0; // px per ms
+    const velocity = dt > 0 ? (last.x - first.x) / dt : 0;
+
+    if (g.dismiss) {
+      const vy = dt > 0 ? (last.y - first.y) / dt : 0;
+      if (!cancelled && (dismissY > vh * 0.15 || vy > 0.5)) {
+        close();
+        return;
+      }
+      dismissX = 0;
+      dismissY = 0;
+      render(true);
+      return;
+    }
     let target = current;
     if (!cancelled) {
       if (dragX < 0 && (dragX < -vw * 0.18 || velocity < -0.35)) target = current + 1;
@@ -694,12 +681,11 @@
   viewer.addEventListener("pointerup", (e) => endPointer(e, false));
   viewer.addEventListener("pointercancel", (e) => endPointer(e, true));
 
-  // One click or tap zooms to full size and the next zooms back out.
   function onTap(x, y, pointerType) {
     toggleZoom(x, y, pointerType);
   }
 
-  // Trackpad pinch (reported as ctrl + wheel) zooms; plain scrolling looks around.
+  // Trackpad pinch arrives as ctrl + wheel.
   viewer.addEventListener(
     "wheel",
     (e) => {
@@ -722,7 +708,6 @@
 
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && !e.altKey) {
-      // The browser's own zoom shortcuts zoom the photo instead of the page.
       if (e.key === "=" || e.key === "+") {
         e.preventDefault();
         stepZoom(1.5);
@@ -748,14 +733,13 @@
     } else if (e.key === "i") {
       setInfo(info.hidden);
     } else if (e.key === "Escape") {
-      // Without this the browser also treats Escape as "stop loading", which
-      // can cancel the navigation back to the grid before it gets there.
+      // Otherwise the browser also "stops loading", cancelling the navigation.
       e.preventDefault();
       close();
     }
   });
 
-  // Safari reports its own pinch gesture as well; we handle pinching ourselves.
+  // Safari's own pinch gesture.
   document.addEventListener("gesturestart", (e) => e.preventDefault());
 
   window.addEventListener("resize", () => {
@@ -766,8 +750,6 @@
     settle();
     render(false);
   });
-
-  // ------------------------------------------------------------------ hint
 
   let hintTimer = 0;
 
@@ -788,7 +770,6 @@
     }, 450);
   }
 
-  // Shown once ever, the first time the photo you opened has fully loaded.
   let hintDone = false;
   function onReady(p) {
     if (hintDone || p.i !== startIndex || usedGestures || hintSeen()) return;
@@ -796,7 +777,6 @@
     try {
       localStorage.setItem(HINT_KEY, "1");
     } catch (e) {
-      // Private browsing: it will just show again next time.
     }
     if (!window.matchMedia("(pointer: coarse)").matches) {
       document.getElementById("hint-zoom").textContent = "Click or scroll to zoom";
@@ -806,8 +786,6 @@
     requestAnimationFrame(() => hint.classList.add("show"));
     hintTimer = setTimeout(dismissHint, 4000);
   }
-
-  // ------------------------------------------------------------------ init
 
   measure();
   updateChrome();

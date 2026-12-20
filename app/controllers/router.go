@@ -53,8 +53,7 @@ func router() (*gin.Engine, error) {
 
 func addStaticHandler(r *gin.Engine, prefix string, fileServer http.Handler) {
 	handler := func(c *gin.Context) {
-		// Make browsers check for a newer file on every load (a cheap 304 when
-		// nothing changed), so a deploy never pairs new pages with stale css or js.
+		// So a deploy never pairs new pages with stale css or js.
 		c.Header("Cache-Control", "no-cache")
 		fileServer.ServeHTTP(c.Writer, c.Request)
 	}

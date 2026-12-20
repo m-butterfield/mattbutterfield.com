@@ -8,7 +8,6 @@ import (
 	"github.com/m-butterfield/mattbutterfield.com/app/lib"
 )
 
-// filmTag is the tag that marks a photo as shot on film.
 const filmTag = "film"
 
 type gridPhoto struct {
@@ -17,16 +16,13 @@ type gridPhoto struct {
 	Alt     string
 }
 
-// The year is called PhotoYear because basePage already has a Year field
-// (the current year, used for the footer copyright).
+// Not Year: basePage already has one, for the footer.
 type photosYearPage struct {
 	*basePage
 	PhotoYear int
 	Photos    []*gridPhoto
 }
 
-// photosYear shows every film photo from one year as a grid, oldest first.
-// Each photo opens in the full screen viewer.
 func photosYear(c *gin.Context) {
 	year, ok := parseYear(c.Param("year"))
 	if !ok {
@@ -67,7 +63,6 @@ func photosYear(c *gin.Context) {
 	c.Render(200, body)
 }
 
-// parseYear only accepts a four digit year, like 2026.
 func parseYear(s string) (int, bool) {
 	t, err := time.Parse("2006", s)
 	return t.Year(), err == nil

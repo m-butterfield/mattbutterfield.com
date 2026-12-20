@@ -343,7 +343,6 @@ func TestGetImagesByTagBetween(t *testing.T) {
 	for _, image := range images {
 		ids = append(ids, image.ID)
 	}
-	// Start is inclusive, end is exclusive, oldest first with ties broken by ID.
 	assert.Equal(t, []string{"between_start.jpg", "between_a.jpg", "between_b.jpg"}, ids)
 	assert.Equal(t, "film", images[0].Tags[0].Name)
 

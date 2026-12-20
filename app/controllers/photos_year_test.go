@@ -49,7 +49,6 @@ func TestPhotosYear(t *testing.T) {
 	}
 	last := -1
 	for i, id := range []string{"jan", "mar", "dec"} {
-		// The grid uses the resized preview, never the original.
 		img := `<img src="` + lib.ImagesBaseURL + id + `_preview.jpg"`
 		at := strings.Index(body, img)
 		if at < 0 {
@@ -59,8 +58,6 @@ func TestPhotosYear(t *testing.T) {
 			t.Errorf("Grid photos must be oldest first: %s", id)
 		}
 		last = at
-		// Each photo opens the full screen viewer, numbered from 1 in grid order,
-		// and has an anchor so closing the viewer comes back to it.
 		if link := fmt.Sprintf(`<a id="p%d" href="/photos/2019/%d">`, i, i+1); !strings.Contains(body, link) {
 			t.Errorf("Photo must link to the viewer: %s", link)
 		}
@@ -125,7 +122,7 @@ func TestPhotosYearEmpty(t *testing.T) {
 func TestPhotosYearInvalidPaths(t *testing.T) {
 	originalStore := ds
 	t.Cleanup(func() { ds = originalStore })
-	// The store has no query set, so reaching it would panic.
+	// Panics if the store is reached.
 	ds = &testStore{}
 
 	for _, path := range []string{

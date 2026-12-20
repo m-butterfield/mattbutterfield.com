@@ -27,8 +27,6 @@ func (s *ds) GetImagesByTag(names []string, before time.Time, limit int) ([]*Ima
 	return images, nil
 }
 
-// GetImagesByTagBetween returns every image with the given tag whose
-// created_at falls in [start, end), oldest first.
 func (s *ds) GetImagesByTagBetween(name string, start, end time.Time) ([]*Image, error) {
 	var images []*Image
 	tx := s.db.

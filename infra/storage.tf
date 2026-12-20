@@ -28,10 +28,7 @@ resource "google_storage_bucket" "images" {
   location                    = "US"
   uniform_bucket_level_access = true
 
-  # The photo viewer downloads the original with fetch() so it can show a
-  # progress bar, and the browser only allows that across origins if the images
-  # say so. The images are public already. Without this the viewer still works,
-  # it just shows an unspecific loading bar instead of a real one.
+  # Lets the photo viewer fetch() originals to show download progress.
   cors {
     max_age_seconds = 3600
     method = [

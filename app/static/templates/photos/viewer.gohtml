@@ -11,8 +11,8 @@
     {{ range .Photos }}
     <li data-src="{{ .Src }}" data-preview="{{ .Preview }}" data-alt="{{ .Alt }}">
       {{ with .Caption }}<p class="info-caption">{{ . }}</p>{{ end }}
-      <p>{{ .Date }}</p>
       {{ with .Location }}<p>{{ . }}</p>{{ end }}
+      <p>{{ .Date }}</p>
       {{ with .Camera }}<p>Camera: {{ . }}</p>{{ end }}
       {{ with .Lens }}<p>Lens: {{ . }}</p>{{ end }}
       {{ with .Film }}<p>Film: {{ . }}</p>{{ end }}
@@ -41,7 +41,7 @@
     </div>
     <div class="hint-row">
       <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 16h22M10 11l-5 5 5 5M22 11l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span id="hint-swipe">Swipe to go to the next photo</span>
+      <span id="hint-swipe">Swipe for the next photo, down to close</span>
     </div>
   </div>
   {{ with index .Photos .Start }}
