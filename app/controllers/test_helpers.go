@@ -30,6 +30,8 @@ type testStore struct {
 	getAllTags     func() ([]*data.Tag, error)
 	getImagesByTag func([]string, time.Time, int) ([]*data.Image, error)
 	getTagsByNames func([]string) ([]*data.Tag, error)
+
+	getImagesByTagBetween func(string, time.Time, time.Time) ([]*data.Image, error)
 }
 
 func (s *testStore) GetImage(id string) (*data.Image, error) {
@@ -58,6 +60,10 @@ func (s *testStore) GetImagesByTag(slugs []string, before time.Time, limit int) 
 
 func (s *testStore) GetTagsByNames(names []string) ([]*data.Tag, error) {
 	return s.getTagsByNames(names)
+}
+
+func (s *testStore) GetImagesByTagBetween(name string, start, end time.Time) ([]*data.Image, error) {
+	return s.getImagesByTagBetween(name, start, end)
 }
 
 func (s *testStore) SaveSong(*data.Song) error {
