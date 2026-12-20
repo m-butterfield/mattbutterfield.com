@@ -108,6 +108,7 @@
       renderQueued = false;
       const animated = renderAnimate;
       renderAnimate = false;
+      viewer.classList.toggle("zoomed", photos[current].scale > 1.01);
       for (const p of photos) {
         if (!p.slide) continue;
         const x = (p.i - current) * (vw + GAP) + dragX;
@@ -416,20 +417,43 @@
     render(animate);
   }
 
-  function toggleZoom(px, py) {
+  function resetZoom(p) {
+    p.scale = 1;
+    p.tx = 0;
+    p.ty = 0;
+    render(true);
+  }
+
+  // Zooms in on (px, py), or back out to fit if already zoomed. A double tap
+  // fills the screen; a mouse click goes to full size, one pixel of the photo
+  // per pixel of the page, like a browser showing an image on its own.
+  function toggleZoom(px, py, fullSize) {
     const p = photos[current];
     if (!canZoom(p)) return;
     usedGestures = true;
     if (p.scale > 1.01) {
-      p.scale = 1;
-      p.tx = 0;
-      p.ty = 0;
-      render(true);
+      resetZoom(p);
       return;
     }
     const fit = fitSize(p);
     const fill = Math.max(vw / fit.w, vh / fit.h);
-    zoomAt(p, px, py, clamp(fill, 2, maxScale(p)), true);
+    const natural = p.nw / fit.w;
+    const target = fullSize && natural > 1.05 ? natural : clamp(fill, 2, maxScale(p));
+    zoomAt(p, px, py, target, true);
+  }
+
+  // Cmd/Ctrl + and - zoom in steps around the middle of the screen, and 0 fits.
+  function stepZoom(factor) {
+    const p = photos[current];
+    if (!canZoom(p)) return;
+    usedGestures = true;
+    dismissHint();
+    const s = p.scale * factor;
+    if (s < 1.01) {
+      resetZoom(p);
+      return;
+    }
+    zoomAt(p, vw / 2, vh / 2, s, true);
   }
 
   // --------------------------------------------------------------- gesture
@@ -576,7 +600,7 @@
     if (!g || g.kind === "none") return;
 
     if (!g.moved) {
-      if (!cancelled) onTap(e.clientX, e.clientY);
+      if (!cancelled) onTap(e.clientX, e.clientY, e.pointerType);
       return;
     }
 
@@ -596,7 +620,12 @@
   viewer.addEventListener("pointerup", (e) => endPointer(e, false));
   viewer.addEventListener("pointercancel", (e) => endPointer(e, true));
 
-  function onTap(x, y) {
+  function onTap(x, y, pointerType) {
+    // With a mouse, one click zooms to full size and the next zooms back out.
+    if (pointerType === "mouse") {
+      toggleZoom(x, y, true);
+      return;
+    }
     const now = performance.now();
     if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(x - lastTap.x, y - lastTap.y) < 30) {
       clearTimeout(tapTimer);
@@ -634,7 +663,22 @@
   );
 
   document.addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+      // The browser's own zoom shortcuts zoom the photo instead of the page.
+      if (e.key === "=" || e.key === "+") {
+        e.preventDefault();
+        stepZoom(1.5);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        stepZoom(1 / 1.5);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        const p = photos[current];
+        if (canZoom(p)) resetZoom(p);
+      }
+      return;
+    }
+    if (e.altKey) return;
     if (e.key === "ArrowRight") {
       usedGestures = true;
       dismissHint();
@@ -644,6 +688,9 @@
       dismissHint();
       goTo(current - 1);
     } else if (e.key === "Escape") {
+      // Without this the browser also treats Escape as "stop loading", which
+      // can cancel the navigation back to the grid before it gets there.
+      e.preventDefault();
       close();
     }
   });
@@ -692,7 +739,7 @@
       // Private browsing: it will just show again next time.
     }
     if (!window.matchMedia("(pointer: coarse)").matches) {
-      document.getElementById("hint-zoom").textContent = "Scroll or double click to zoom";
+      document.getElementById("hint-zoom").textContent = "Click or scroll to zoom";
       document.getElementById("hint-swipe").textContent = "Drag or use arrow keys for the next photo";
     }
     hint.hidden = false;

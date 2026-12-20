@@ -231,3 +231,14 @@ img.no-js {
     transition-duration: 0.01s;
   }
 }
+
+/* With a mouse, a click zooms in to full size and the next zooms back out. */
+@media (pointer: fine) {
+  #stage {
+    cursor: zoom-in;
+  }
+
+  #viewer.zoomed #stage {
+    cursor: zoom-out;
+  }
+}
