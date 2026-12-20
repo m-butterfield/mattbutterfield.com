@@ -65,6 +65,10 @@ html body.bare {
   -webkit-user-drag: none;
 }
 
+#viewer .pan img.full {
+  object-fit: scale-down;
+}
+
 .progress {
   position: absolute;
   left: 50%;

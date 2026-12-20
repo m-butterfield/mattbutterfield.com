@@ -70,7 +70,8 @@
 
   function fitSize(p) {
     const ratio = p.nw / p.nh;
-    const w = Math.min(vw, vh * ratio);
+    // Small photos aren't scaled up.
+    const w = Math.min(vw, vh * ratio, p.nw);
     return { w, h: w / ratio };
   }
 
