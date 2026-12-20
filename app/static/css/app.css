@@ -83,6 +83,8 @@ body.bare {
 
 body.bare #body-div {
   padding-bottom: 0;
+  /* Keep rows at their own height instead of stretching to fill the screen. */
+  align-content: start;
 }
 
 /* Film photos year page: a square grid of every photo, edge to edge on a
@@ -103,8 +105,8 @@ body.bare #body-div {
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  margin-bottom: 3px;
+  gap: 4px;
+  margin-bottom: 4px;
 }
 
 .photo-grid a {
