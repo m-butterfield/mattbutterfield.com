@@ -56,6 +56,9 @@ func TestPhotosViewer(t *testing.T) {
 	last := -1
 	for _, id := range []string{"one", "two", "three"} {
 		src := `data-src="` + lib.ImagesBaseURL + id + `.jpg"`
+		if !strings.Contains(body, `data-page="`+makeImagePath(id+".jpg")+`"`) {
+			t.Errorf("missing original page link for %s", id)
+		}
 		preview := `data-preview="` + lib.ImagesBaseURL + id + `_preview.jpg"`
 		i := strings.Index(body, src)
 		if i < 0 || !strings.Contains(body, preview) {

@@ -31,6 +31,7 @@
       i,
       src: li.dataset.src,
       preview: li.dataset.preview,
+      page: li.dataset.page,
       alt: li.dataset.alt,
       details: li.innerHTML, // escaped by the server
       status: "idle",
@@ -736,7 +737,13 @@
     { passive: false }
   );
 
+  let lastKey = "";
+  let lastKeyAt = 0;
   document.addEventListener("keydown", (e) => {
+    const prevKey = lastKey;
+    const prevKeyAt = lastKeyAt;
+    lastKey = e.key;
+    lastKeyAt = e.timeStamp;
     if ((e.metaKey || e.ctrlKey) && !e.altKey) {
       if (e.key === "=" || e.key === "+") {
         e.preventDefault();
@@ -771,6 +778,8 @@
       usedGestures = true;
       dismissHint();
       goTo(current - 1);
+    } else if (e.key === "g" && prevKey === "o" && e.timeStamp - prevKeyAt < 1000) {
+      window.open(photos[current].page, "_blank", "noopener");
     } else if (e.key === "z") {
       dismissHint();
       toggleZoom(vw / 2, vh / 2, "mouse");
