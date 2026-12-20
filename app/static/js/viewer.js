@@ -2,9 +2,9 @@
 // drag to look around. Every photo is downloaded at full resolution, with a
 // progress bar until it has arrived.
 (() => {
-  'use strict';
+  "use strict";
 
-  const viewer = document.getElementById('viewer');
+  const viewer = document.getElementById("viewer");
   if (!viewer) return;
 
   // While the full resolution photo downloads, show the (already cached) small
@@ -15,23 +15,23 @@
   const TAP_SLOP = 8; // px a finger may move and still count as a tap
   const DOUBLE_TAP_MS = 300;
   const PROGRESS_DELAY_MS = 150; // don't flash a bar for photos that load instantly
-  const HINT_KEY = 'viewerHintSeen';
+  const HINT_KEY = "viewerHintSeen";
 
-  const stage = document.getElementById('stage');
-  const closeLink = document.getElementById('close');
-  const counter = document.getElementById('counter');
-  const hint = document.getElementById('hint');
+  const stage = document.getElementById("stage");
+  const closeLink = document.getElementById("close");
+  const counter = document.getElementById("counter");
+  const hint = document.getElementById("hint");
   const monthPath = viewer.dataset.month;
   const pathPrefix = viewer.dataset.prefix;
 
   const photos = Array.prototype.map.call(
-    document.querySelectorAll('#photos li'),
+    document.querySelectorAll("#photos li"),
     (li, i) => ({
       i,
       src: li.dataset.src,
       preview: li.dataset.preview,
       alt: li.dataset.alt,
-      status: 'idle', // idle | loading | ready | error
+      status: "idle", // idle | loading | ready | error
       token: 0, // bumped whenever a load starts or is abandoned
       ctl: null, // AbortController of the running download
       blobUrl: null,
@@ -111,10 +111,10 @@
       for (const p of photos) {
         if (!p.slide) continue;
         const x = (p.i - current) * (vw + GAP) + dragX;
-        p.slide.classList.toggle('animate', animated);
-        p.slide.style.transform = 'translate3d(' + x + 'px,0,0)';
-        p.pan.classList.toggle('animate', animated);
-        p.pan.style.transform = 'translate(' + p.tx + 'px,' + p.ty + 'px) scale(' + p.scale + ')';
+        p.slide.classList.toggle("animate", animated);
+        p.slide.style.transform = "translate3d(" + x + "px,0,0)";
+        p.pan.classList.toggle("animate", animated);
+        p.pan.style.transform = "translate(" + p.tx + "px," + p.ty + "px) scale(" + p.scale + ")";
       }
     });
   }
@@ -124,49 +124,49 @@
   function settle() {
     for (const p of photos) {
       if (!p.slide) continue;
-      p.slide.classList.remove('animate');
-      p.pan.classList.remove('animate');
+      p.slide.classList.remove("animate");
+      p.pan.classList.remove("animate");
     }
     renderAnimate = false;
     for (const p of photos) {
       if (!p.slide) continue;
       p.slide.style.transform =
-        'translate3d(' + ((p.i - current) * (vw + GAP) + dragX) + 'px,0,0)';
-      p.pan.style.transform = 'translate(' + p.tx + 'px,' + p.ty + 'px) scale(' + p.scale + ')';
+        "translate3d(" + ((p.i - current) * (vw + GAP) + dragX) + "px,0,0)";
+      p.pan.style.transform = "translate(" + p.tx + "px," + p.ty + "px) scale(" + p.scale + ")";
     }
   }
 
   // --------------------------------------------------------------- loading
 
   function mount(p) {
-    const slide = document.createElement('div');
-    slide.className = 'slide';
-    const pan = document.createElement('div');
-    pan.className = 'pan';
+    const slide = document.createElement("div");
+    slide.className = "slide";
+    const pan = document.createElement("div");
+    pan.className = "pan";
     slide.appendChild(pan);
 
     if (SHOW_PREVIEW_WHILE_LOADING && p.preview && !p.img) {
-      const preview = document.createElement('img');
-      preview.className = 'preview';
+      const preview = document.createElement("img");
+      preview.className = "preview";
       preview.alt = p.alt;
       preview.draggable = false;
       preview.src = p.preview;
       pan.appendChild(preview);
     }
 
-    const bar = document.createElement('div');
-    bar.className = 'progress';
-    bar.appendChild(document.createElement('i'));
+    const bar = document.createElement("div");
+    bar.className = "progress";
+    bar.appendChild(document.createElement("i"));
     slide.appendChild(bar);
 
     p.slide = slide;
     p.pan = pan;
-    slide.style.transform = 'translate3d(' + ((p.i - current) * (vw + GAP) + dragX) + 'px,0,0)';
+    slide.style.transform = "translate3d(" + ((p.i - current) * (vw + GAP) + dragX) + "px,0,0)";
     stage.appendChild(slide);
 
     if (p.img) showFull(p);
     paintProgress(p);
-    if (p.status === 'error') showError(p);
+    if (p.status === "error") showError(p);
   }
 
   function unmount(p) {
@@ -183,10 +183,10 @@
     p.ctl = null;
     clearTimeout(p.progressTimer);
     if (p.blobUrl) URL.revokeObjectURL(p.blobUrl);
-    if (p.img) p.img.src = '';
+    if (p.img) p.img.src = "";
     p.blobUrl = null;
     p.img = null;
-    p.status = 'idle';
+    p.status = "idle";
     p.progress = 0;
     p.scale = 1;
     p.tx = 0;
@@ -195,38 +195,38 @@
 
   function paintProgress(p) {
     if (!p.slide) return;
-    const bar = p.slide.querySelector('.progress');
+    const bar = p.slide.querySelector(".progress");
     const fill = bar.firstElementChild;
-    bar.classList.toggle('indeterminate', p.status === 'loading' && p.progress === null);
-    fill.style.width = p.progress === null ? '' : Math.round(p.progress * 100) + '%';
-    if (p.status !== 'loading') bar.classList.remove('show');
+    bar.classList.toggle("indeterminate", p.status === "loading" && p.progress === null);
+    fill.style.width = p.progress === null ? "" : Math.round(p.progress * 100) + "%";
+    if (p.status !== "loading") bar.classList.remove("show");
   }
 
   function showFull(p) {
     if (!p.slide || !p.img) return;
-    p.img.className = 'full';
+    p.img.className = "full";
     p.img.alt = p.alt;
     p.img.draggable = false;
     p.pan.appendChild(p.img);
     // Take the small version away once the sharp one is on screen.
     requestAnimationFrame(() => {
-      const preview = p.pan && p.pan.querySelector('img.preview');
+      const preview = p.pan && p.pan.querySelector("img.preview");
       if (preview) preview.remove();
     });
   }
 
   function showError(p) {
-    if (!p.slide || p.slide.querySelector('.error')) return;
-    const box = document.createElement('div');
-    box.className = 'error';
-    box.appendChild(document.createTextNode('Couldn\u2019t load the full photo'));
-    box.appendChild(document.createElement('br'));
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.textContent = 'Try again';
-    retry.addEventListener('click', () => {
+    if (!p.slide || p.slide.querySelector(".error")) return;
+    const box = document.createElement("div");
+    box.className = "error";
+    box.appendChild(document.createTextNode("Couldn\u2019t load the full photo"));
+    box.appendChild(document.createElement("br"));
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", () => {
       box.remove();
-      p.status = 'idle';
+      p.status = "idle";
       pump();
     });
     box.appendChild(retry);
@@ -238,13 +238,13 @@
   // load, which works but can only show an unspecific "loading" bar.
   async function download(p) {
     const token = ++p.token;
-    p.status = 'loading';
+    p.status = "loading";
     p.progress = 0;
     p.img = null;
     clearTimeout(p.progressTimer);
     p.progressTimer = setTimeout(() => {
-      if (p.slide && p.status === 'loading') {
-        p.slide.querySelector('.progress').classList.add('show');
+      if (p.slide && p.status === "loading") {
+        p.slide.querySelector(".progress").classList.add("show");
       }
     }, PROGRESS_DELAY_MS);
     paintProgress(p);
@@ -256,9 +256,9 @@
     try {
       try {
         p.ctl = new AbortController();
-        const res = await fetch(p.src, { signal: p.ctl.signal, credentials: 'omit' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const total = parseInt(res.headers.get('content-length'), 10) || 0;
+        const res = await fetch(p.src, { signal: p.ctl.signal, credentials: "omit" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const total = parseInt(res.headers.get("content-length"), 10) || 0;
         p.progress = total ? 0 : null;
         paintProgress(p);
 
@@ -277,7 +277,7 @@
               paintProgress(p);
             }
           }
-          blob = new Blob(chunks, { type: res.headers.get('content-type') || 'image/jpeg' });
+          blob = new Blob(chunks, { type: res.headers.get("content-type") || "image/jpeg" });
         } else {
           p.progress = null;
           paintProgress(p);
@@ -295,7 +295,7 @@
       }
 
       img = new Image();
-      img.decoding = 'async';
+      img.decoding = "async";
       img.src = url;
       await img.decode();
       if (stale()) {
@@ -306,7 +306,7 @@
       if (stale()) return;
       if (url && url !== p.src) URL.revokeObjectURL(url);
       clearTimeout(p.progressTimer);
-      p.status = 'error';
+      p.status = "error";
       paintProgress(p);
       showError(p);
       pump();
@@ -320,7 +320,7 @@
     p.nw = img.naturalWidth;
     p.nh = img.naturalHeight;
     p.progress = 1;
-    p.status = 'ready';
+    p.status = "ready";
     paintProgress(p);
     showFull(p);
     onReady(p);
@@ -331,11 +331,11 @@
   // here, so they never compete with it for bandwidth.
   function pump() {
     const here = photos[current];
-    if (here.status === 'idle') download(here);
-    if (here.status !== 'ready' && here.status !== 'error') return;
+    if (here.status === "idle") download(here);
+    if (here.status !== "ready" && here.status !== "error") return;
     for (const i of [current + 1, current - 1]) {
       const p = photos[i];
-      if (p && p.slide && p.status === 'idle') download(p);
+      if (p && p.slide && p.status === "idle") download(p);
     }
   }
 
@@ -352,10 +352,10 @@
   // ------------------------------------------------------------ navigation
 
   function updateChrome() {
-    counter.textContent = count > 1 ? current + 1 + ' / ' + count : '';
+    counter.textContent = count > 1 ? current + 1 + " / " + count : "";
     counter.hidden = count < 2;
     try {
-      history.replaceState(null, '', pathPrefix + (current + 1));
+      history.replaceState(null, "", pathPrefix + (current + 1));
     } catch (e) {
       // Not worth failing over.
     }
@@ -388,10 +388,10 @@
 
   function close() {
     // Land on the month page next to the photo that was being looked at.
-    location.replace(monthPath + '#p' + current);
+    location.replace(monthPath + "#p" + current);
   }
 
-  closeLink.addEventListener('click', (e) => {
+  closeLink.addEventListener("click", (e) => {
     e.preventDefault();
     close();
   });
@@ -399,7 +399,7 @@
   // ------------------------------------------------------------------ zoom
 
   function canZoom(p) {
-    return p.status === 'ready';
+    return p.status === "ready";
   }
 
   // Zooms so the point under (px, py) stays where it is.
@@ -447,7 +447,7 @@
   function startPan(pt) {
     const p = photos[current];
     gesture = {
-      kind: 'pan',
+      kind: "pan",
       sx: pt.x,
       sy: pt.y,
       tx0: p.tx,
@@ -462,7 +462,7 @@
     const [a, b] = twoPointers();
     dragX = 0;
     gesture = {
-      kind: 'pinch',
+      kind: "pinch",
       d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
       mx0: (a.x + b.x) / 2,
       my0: (a.y + b.y) / 2,
@@ -475,9 +475,9 @@
     render(false);
   }
 
-  viewer.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button')) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+  viewer.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a, button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     dismissHint();
     settle();
     if (pointers.size >= 2) return;
@@ -492,20 +492,20 @@
     } else if (canZoom(photos[current])) {
       startPinch();
     } else {
-      gesture = { kind: 'none', moved: true };
+      gesture = { kind: "none", moved: true };
       dragX = 0;
       render(true);
     }
   });
 
-  viewer.addEventListener('pointermove', (e) => {
+  viewer.addEventListener("pointermove", (e) => {
     const pt = pointers.get(e.pointerId);
     if (!pt || !gesture) return;
     pt.x = e.clientX;
     pt.y = e.clientY;
     const p = photos[current];
 
-    if (gesture.kind === 'pinch') {
+    if (gesture.kind === "pinch") {
       const [a, b] = twoPointers();
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const mx = (a.x + b.x) / 2;
@@ -522,7 +522,7 @@
       return;
     }
 
-    if (gesture.kind !== 'pan') return;
+    if (gesture.kind !== "pan") return;
     const dx = pt.x - gesture.sx;
     const dy = pt.y - gesture.sy;
     if (!gesture.moved) {
@@ -552,7 +552,7 @@
     const g = gesture;
     const p = photos[current];
 
-    if (g && g.kind === 'pinch') {
+    if (g && g.kind === "pinch") {
       if (pointers.size === 1) {
         // One finger left: carry on panning from where it is.
         startPan(pointers.values().next().value);
@@ -573,7 +573,7 @@
 
     if (pointers.size > 0) return;
     gesture = null;
-    if (!g || g.kind === 'none') return;
+    if (!g || g.kind === "none") return;
 
     if (!g.moved) {
       if (!cancelled) onTap(e.clientX, e.clientY);
@@ -593,8 +593,8 @@
     goTo(clamp(target, 0, count - 1));
   }
 
-  viewer.addEventListener('pointerup', (e) => endPointer(e, false));
-  viewer.addEventListener('pointercancel', (e) => endPointer(e, true));
+  viewer.addEventListener("pointerup", (e) => endPointer(e, false));
+  viewer.addEventListener("pointercancel", (e) => endPointer(e, true));
 
   function onTap(x, y) {
     const now = performance.now();
@@ -608,13 +608,13 @@
     // A single tap shows or hides the buttons, once it can't be a double tap.
     tapTimer = setTimeout(() => {
       lastTap = null;
-      viewer.classList.toggle('chrome-hidden');
+      viewer.classList.toggle("chrome-hidden");
     }, DOUBLE_TAP_MS);
   }
 
   // Trackpad pinch (reported as ctrl + wheel) zooms; plain scrolling looks around.
   viewer.addEventListener(
-    'wheel',
+    "wheel",
     (e) => {
       e.preventDefault();
       const p = photos[current];
@@ -633,28 +633,28 @@
     { passive: false }
   );
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowRight') {
+    if (e.key === "ArrowRight") {
       usedGestures = true;
       dismissHint();
       goTo(current + 1);
-    } else if (e.key === 'ArrowLeft') {
+    } else if (e.key === "ArrowLeft") {
       usedGestures = true;
       dismissHint();
       goTo(current - 1);
-    } else if (e.key === 'Escape') {
+    } else if (e.key === "Escape") {
       close();
     }
   });
 
   // Safari reports its own pinch gesture as well; we handle pinching ourselves.
-  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
 
-  window.addEventListener('resize', () => {
+  window.addEventListener("resize", () => {
     measure();
     for (const p of photos) {
-      if (p.status === 'ready') clampPan(p);
+      if (p.status === "ready") clampPan(p);
     }
     settle();
     render(false);
@@ -666,7 +666,7 @@
 
   function hintSeen() {
     try {
-      return localStorage.getItem(HINT_KEY) === '1';
+      return localStorage.getItem(HINT_KEY) === "1";
     } catch (e) {
       return false;
     }
@@ -675,7 +675,7 @@
   function dismissHint() {
     clearTimeout(hintTimer);
     if (hint.hidden) return;
-    hint.classList.remove('show');
+    hint.classList.remove("show");
     setTimeout(() => {
       hint.hidden = true;
     }, 450);
@@ -687,16 +687,16 @@
     if (hintDone || p.i !== startIndex || usedGestures || hintSeen()) return;
     hintDone = true;
     try {
-      localStorage.setItem(HINT_KEY, '1');
+      localStorage.setItem(HINT_KEY, "1");
     } catch (e) {
       // Private browsing: it will just show again next time.
     }
-    if (!window.matchMedia('(pointer: coarse)').matches) {
-      document.getElementById('hint-zoom').textContent = 'Scroll or double click to zoom';
-      document.getElementById('hint-swipe').textContent = 'Drag or use arrow keys for the next photo';
+    if (!window.matchMedia("(pointer: coarse)").matches) {
+      document.getElementById("hint-zoom").textContent = "Scroll or double click to zoom";
+      document.getElementById("hint-swipe").textContent = "Drag or use arrow keys for the next photo";
     }
     hint.hidden = false;
-    requestAnimationFrame(() => hint.classList.add('show'));
+    requestAnimationFrame(() => hint.classList.add("show"));
     hintTimer = setTimeout(dismissHint, 4000);
   }
 
