@@ -27,6 +27,25 @@ resource "google_storage_bucket" "images" {
   name                        = "images.mattbutterfield.com"
   location                    = "US"
   uniform_bucket_level_access = true
+
+  # The photo viewer downloads the original with fetch() so it can show a
+  # progress bar, and the browser only allows that across origins if the images
+  # say so. The images are public already. Without this the viewer still works,
+  # it just shows an unspecific loading bar instead of a real one.
+  cors {
+    max_age_seconds = 3600
+    method = [
+      "GET",
+      "HEAD",
+    ]
+    origin = [
+      "*",
+    ]
+    response_header = [
+      "Content-Type",
+      "Content-Length",
+    ]
+  }
 }
 
 resource "google_storage_bucket_iam_member" "images_public" {

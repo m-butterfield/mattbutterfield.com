@@ -1,0 +1,34 @@
+{{ template "base" . }}
+{{ define "head" }}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="/css/viewer.css">
+<script src="/js/viewer.js" defer></script>
+{{ end }}
+{{ define "main" }}
+<div id="viewer" data-start="{{ .Start }}" data-back="{{ .BackPath }}" data-prefix="{{ .PathPrefix }}">
+  <ol id="photos" hidden>
+    {{ range .Photos }}
+    <li data-src="{{ .Src }}" data-preview="{{ .Preview }}" data-alt="{{ .Alt }}"></li>
+    {{ end }}
+  </ol>
+  <div id="stage"></div>
+  <a id="close" href="{{ .BackPath }}" aria-label="Close">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </a>
+  <div id="counter"></div>
+  <div id="hint" hidden>
+    <div class="hint-row">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M18 14l8-8M20 6h6v6M14 18l-8 8M12 26H6v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="hint-zoom">Pinch to zoom</span>
+    </div>
+    <div class="hint-row">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 16h22M10 11l-5 5 5 5M22 11l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="hint-swipe">Swipe to go to the next photo</span>
+    </div>
+  </div>
+  {{ with index .Photos .Start }}
+  <noscript><img class="no-js" src="{{ .Src }}" alt="{{ .Alt }}"></noscript>
+  {{ end }}
+</div>
+{{ end }}

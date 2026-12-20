@@ -28,6 +28,8 @@ func router() (*gin.Engine, error) {
 	r.GET("/heatmap", heatmap)
 	r.GET("/music", music)
 	r.GET("/photos", photos)
+	r.GET("/photos/:year", photosYear)
+	r.GET("/photos/:year/:number", photosViewer)
 	r.POST("/strava_webhook", stravaWebhook)
 	//r.GET("/strava_webhook", stravaWebhook) // needed if adding new webhook subscription
 	r.GET("/video", video)

@@ -77,6 +77,51 @@ code {
   tab-size: 4;
 }
 
+body.bare {
+  margin: 0;
+}
+
+body.bare #body-div {
+  padding-bottom: 0;
+}
+
+/* Film photos year page: a square grid of every photo, edge to edge on a
+   phone and capped at a comfortable width on a desktop. */
+.photo-grid-title,
+.photo-grid {
+  grid-column: 1 / 4;
+  width: 100%;
+  max-width: 935px;
+  justify-self: center;
+}
+
+.photo-grid-title {
+  box-sizing: border-box;
+  padding: 0 1rem;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-bottom: 3px;
+}
+
+.photo-grid a {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background-color: #383838;
+}
+
+.photo-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
 .photo-filters {
   display: flex;
   gap: 0.5rem;
