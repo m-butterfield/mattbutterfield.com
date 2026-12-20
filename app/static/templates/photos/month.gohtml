@@ -4,8 +4,8 @@
 <div class="section-div">
   <h1>{{ .MonthName }} {{ .PhotoYear }}</h1>
   <a href="/photos/{{ .PhotoYear }}">back to {{ .PhotoYear }}</a>
-  {{ range .ImagesInfo }}
-    <div class="image-div">
+  {{ range $i, $_ := .ImagesInfo }}
+    <div class="image-div" id="p{{ $i }}">
       <p>{{ .ImageDate }}</p>
       {{ template "image" . }}
       <p>{{ .ImageLocation }}</p>

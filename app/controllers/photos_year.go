@@ -100,8 +100,11 @@ func photosMonth(c *gin.Context) {
 	}
 
 	var imagesInfo []*imageInfo
-	for _, image := range images {
-		imagesInfo = append(imagesInfo, getImageInfo(image))
+	for i, image := range images {
+		info := getImageInfo(image)
+		// Tapping a photo opens it in the full screen viewer.
+		info.ImagePath = photoViewerPath(year, month, i+1)
+		imagesInfo = append(imagesInfo, info)
 	}
 
 	page := makeBasePage(c)

@@ -1,0 +1,233 @@
+/* Full screen photo viewer. Loaded only on /photos/YYYY/MM/N, after the
+   styles it overrides are already in place, so it uses selectors that are
+   specific enough to win regardless of order. */
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  background: #000;
+  color-scheme: dark;
+}
+
+html body.bare {
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#viewer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, Helvetica, sans-serif;
+  /* We handle every gesture ourselves: no page scroll, bounce or page zoom. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+.pan {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+.slide.animate {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pan.animate {
+  transition: transform 0.25s ease-out;
+}
+
+#viewer .pan img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Download progress for the photo on this slide. */
+.progress {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(220px, 50vw);
+  height: 3px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.progress.show {
+  opacity: 1;
+}
+
+.progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #fff;
+  transition: width 0.15s linear;
+}
+
+/* Used when the browser can't tell us how much has downloaded. */
+.progress.indeterminate i {
+  width: 40%;
+  transition: none;
+  animation: progress-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.error button {
+  margin-top: 8px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font: inherit;
+}
+
+#close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(40, 40, 40, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-decoration: none;
+}
+
+#counter {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 40px;
+  line-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(40, 40, 40, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+#close,
+#counter {
+  transition: opacity 0.2s;
+}
+
+#viewer.chrome-hidden #close,
+#viewer.chrome-hidden #counter {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* First visit instructions. */
+#hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  padding: 20px 26px;
+  border-radius: 18px;
+  background: rgba(40, 40, 40, 0.85);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 17px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+#hint.show {
+  opacity: 1;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hint-row + .hint-row {
+  margin-top: 16px;
+}
+
+.hint-row svg {
+  flex: none;
+}
+
+img.no-js {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.animate,
+  .pan.animate,
+  #hint,
+  .progress {
+    transition-duration: 0.01s;
+  }
+}

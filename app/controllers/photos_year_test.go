@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -151,12 +152,17 @@ func TestPhotosMonth(t *testing.T) {
 	if !strings.Contains(body, `href="/photos/2019"`) {
 		t.Error("Missing link back to the year")
 	}
-	for _, id := range []string{"first", "second"} {
+	for i, id := range []string{"first", "second"} {
 		if !strings.Contains(body, `src="`+lib.ImagesBaseURL+id+`_preview.jpg"`) {
 			t.Errorf("Missing preview image: %s", id)
 		}
-		if !strings.Contains(body, `href="`+makeImagePath(id+".jpg")+`"`) {
-			t.Errorf("Image link must use the original ID: %s", id)
+		// Each photo opens the full screen viewer, numbered from 1 in page order.
+		if link := fmt.Sprintf(`href="/photos/2019/03/%d"`, i+1); !strings.Contains(body, link) {
+			t.Errorf("Photo must link to the viewer: %s", link)
+		}
+		// And has an anchor, so closing the viewer can come back to it.
+		if anchor := fmt.Sprintf(`id="p%d"`, i); !strings.Contains(body, anchor) {
+			t.Errorf("Missing photo anchor: %s", anchor)
 		}
 	}
 	if strings.Index(body, "first caption") > strings.Index(body, "second caption") {
