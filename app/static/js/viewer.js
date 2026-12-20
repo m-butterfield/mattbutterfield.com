@@ -10,6 +10,8 @@
   const GAP = 24;
   const TAP_SLOP = 8;
   const PROGRESS_DELAY_MS = 150;
+  // Loaded photos this far from the current one stay in memory, so swiping back doesn't refetch.
+  const KEEP_LOADED = 2;
   const HINT_KEY = "viewerHintSeen";
 
   const stage = document.getElementById("stage");
@@ -176,7 +178,10 @@
   }
 
   function unmount(p) {
-    release(p);
+    if (p.status !== "ready") release(p);
+    p.scale = 1;
+    p.tx = 0;
+    p.ty = 0;
     if (p.slide) p.slide.remove();
     p.slide = null;
     p.pan = null;
@@ -238,6 +243,7 @@
   }
 
   // Progress needs CORS on the image host; without it, falls back to a plain <img>.
+  let fetchBlocked = false;
   async function download(p) {
     const token = ++p.token;
     p.status = "loading";
@@ -257,6 +263,7 @@
 
     try {
       try {
+        if (fetchBlocked) throw new TypeError("blocked");
         p.ctl = new AbortController();
         const res = await fetch(p.src, { signal: p.ctl.signal, credentials: "omit" });
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -290,7 +297,8 @@
       } catch (err) {
         if (stale()) return;
         if (!(err instanceof TypeError)) throw err;
-        // Blocked by CORS, or offline.
+        // Blocked by CORS, or offline. Don't pay for a failed request on every photo.
+        fetchBlocked = true;
         p.progress = null;
         paintProgress(p);
         url = p.src;
@@ -341,9 +349,10 @@
 
   function syncWindow() {
     for (const p of photos) {
-      const near = Math.abs(p.i - current) <= 1;
-      if (near && !p.slide) mount(p);
-      if (!near && p.slide) unmount(p);
+      const dist = Math.abs(p.i - current);
+      if (dist <= 1 && !p.slide) mount(p);
+      if (dist > 1 && p.slide) unmount(p);
+      if (dist > KEEP_LOADED && p.img) release(p);
     }
     pump();
   }
@@ -555,6 +564,7 @@
     if (e.target.closest("a, button, #info p")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     dismissHint();
+    measure();
     settle();
     // A first finger means none are down, so anything left is a lift we never heard about.
     if (e.isPrimary && pointers.size) {
@@ -757,14 +767,16 @@
   // Safari's own pinch gesture.
   document.addEventListener("gesturestart", (e) => e.preventDefault());
 
-  window.addEventListener("resize", () => {
+  // Mobile toolbars resize the viewer without always firing a window resize.
+  new ResizeObserver(() => {
+    if (viewer.clientWidth === vw && viewer.clientHeight === vh) return;
     measure();
     for (const p of photos) {
       if (p.status === "ready") clampPan(p);
     }
     settle();
     render(false);
-  });
+  }).observe(viewer);
 
   let hintTimer = 0;
 
