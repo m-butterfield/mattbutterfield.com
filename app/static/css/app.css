@@ -119,6 +119,8 @@ body.bare #body-div {
   height: 100%;
   max-width: none;
   object-fit: cover;
+  /* Crops the film borders. */
+  transform: scale(1.1);
 }
 
 .photo-filters {
