@@ -105,6 +105,8 @@ func saveImageFile(ctx context.Context, bucket *storage.BucketHandle, imgData []
 	defer cancel()
 	w := bucket.Object(fileName).NewWriter(ctx)
 	w.ContentType = "image/jpeg"
+	// Named by content hash, so the file never changes.
+	w.CacheControl = "public, max-age=31536000, immutable"
 	if _, err := w.Write(imgData); err != nil {
 		return "", err
 	}
