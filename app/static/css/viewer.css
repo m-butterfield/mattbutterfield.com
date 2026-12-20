@@ -346,3 +346,7 @@ img.no-js {
   opacity: 0;
   pointer-events: none;
 }
+
+#info b {
+  font-weight: 600;
+}

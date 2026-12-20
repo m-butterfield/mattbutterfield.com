@@ -72,7 +72,7 @@ func TestPhotosViewer(t *testing.T) {
 	if !strings.Contains(body, `data-alt="a &#34;quoted&#34; &lt;b&gt;caption&lt;/b&gt;"`) {
 		t.Error("Captions must be escaped")
 	}
-	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p>Date: 2019/03/02</p>`, `<p>Location: Lake Huron</p>`, `<p>Camera: Hasselblad</p>`, `<p>Film: Portra 400</p>`, `<p>Date: 2019/03/09</p>`} {
+	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p><b>Date:</b> 2019/03/02</p>`, `<p><b>Location:</b> Lake Huron</p>`, `<p><b>Camera:</b> Hasselblad</p>`, `<p><b>Film:</b> Portra 400</p>`, `<p><b>Date:</b> 2019/03/09</p>`} {
 		if !strings.Contains(body, detail) {
 			t.Errorf("Missing photo detail: %s", detail)
 		}
@@ -80,7 +80,7 @@ func TestPhotosViewer(t *testing.T) {
 	if strings.Contains(body, "Lens:") {
 		t.Error("Details that aren't set must be left out")
 	}
-	if strings.Index(body, "first caption</p>") > strings.Index(body, "<p>Location: Lake Huron</p>") || strings.Index(body, "<p>Location: Lake Huron</p>") > strings.Index(body, "<p>Date: 2019/03/02</p>") || strings.Index(body, "<p>Date: 2019/03/02</p>") > strings.Index(body, "<p>Camera: Hasselblad</p>") {
+	if strings.Index(body, "first caption</p>") > strings.Index(body, "<p><b>Location:</b> Lake Huron</p>") || strings.Index(body, "<p><b>Location:</b> Lake Huron</p>") > strings.Index(body, "<p><b>Date:</b> 2019/03/02</p>") || strings.Index(body, "<p><b>Date:</b> 2019/03/02</p>") > strings.Index(body, "<p><b>Camera:</b> Hasselblad</p>") {
 		t.Error("Details must be caption, location, date, then camera, lens and film")
 	}
 	if !strings.Contains(body, `id="info-toggle"`) {

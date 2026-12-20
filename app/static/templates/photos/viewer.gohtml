@@ -11,11 +11,11 @@
     {{ range .Photos }}
     <li data-src="{{ .Src }}" data-preview="{{ .Preview }}" data-alt="{{ .Alt }}">
       {{ with .Caption }}<p class="info-caption">{{ . }}</p>{{ end }}
-      {{ with .Location }}<p>Location: {{ . }}</p>{{ end }}
-      <p>Date: {{ .Date }}</p>
-      {{ with .Camera }}<p>Camera: {{ . }}</p>{{ end }}
-      {{ with .Lens }}<p>Lens: {{ . }}</p>{{ end }}
-      {{ with .Film }}<p>Film: {{ . }}</p>{{ end }}
+      {{ with .Location }}<p><b>Location:</b> {{ . }}</p>{{ end }}
+      <p><b>Date:</b> {{ .Date }}</p>
+      {{ with .Camera }}<p><b>Camera:</b> {{ . }}</p>{{ end }}
+      {{ with .Lens }}<p><b>Lens:</b> {{ . }}</p>{{ end }}
+      {{ with .Film }}<p><b>Film:</b> {{ . }}</p>{{ end }}
     </li>
     {{ end }}
   </ol>
