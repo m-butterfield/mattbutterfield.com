@@ -21,6 +21,9 @@ html body.bare {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* Not even scrollable by the browser (focusing a button can scroll a hidden
+     overflow), so the neighbouring photos never slide into view on their own. */
+  overflow: clip;
   background: #000;
   color: #fff;
   font-family: -apple-system, BlinkMacSystemFont, Helvetica, sans-serif;
@@ -35,6 +38,7 @@ html body.bare {
 #stage {
   position: absolute;
   inset: 0;
+  overflow: clip;
 }
 
 .slide {
@@ -287,4 +291,80 @@ img.no-js {
 #viewer.chrome-hidden .nav {
   opacity: 0;
   pointer-events: none;
+}
+
+/* Photo details: on by default, toggled with the (i) button or the i key. */
+#info-toggle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(40, 40, 40, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+#info-toggle[aria-pressed="true"] {
+  color: #000;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+#info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 48px calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 16px)
+    calc(env(safe-area-inset-left, 0px) + 20px);
+  /* A soft shade so white text reads on any photo without a hard box. */
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+#info p {
+  margin: 0;
+  max-width: 40em;
+  opacity: 0.85;
+}
+
+#info .info-caption {
+  font-size: 15px;
+  opacity: 1;
+  margin-bottom: 2px;
+}
+
+#viewer.chrome-hidden #info-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* With a mouse, the controls fade out when it stops moving and come back as
+   soon as it moves. The photo details stay up if they're showing. */
+#viewer.idle #close,
+#viewer.idle #counter,
+#viewer.idle .nav,
+#viewer.idle #info-toggle {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.6s;
+}
+
+#viewer.idle,
+#viewer.idle #stage {
+  cursor: none;
 }

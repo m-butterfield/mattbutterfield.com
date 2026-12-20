@@ -23,6 +23,8 @@
   const prevButton = document.getElementById("prev");
   const nextButton = document.getElementById("next");
   const hint = document.getElementById("hint");
+  const infoToggle = document.getElementById("info-toggle");
+  const info = document.getElementById("info");
   const backPath = viewer.dataset.back;
   const pathPrefix = viewer.dataset.prefix;
 
@@ -33,6 +35,7 @@
       src: li.dataset.src,
       preview: li.dataset.preview,
       alt: li.dataset.alt,
+      details: li.innerHTML, // caption, place, date and gear, escaped by the server
       status: "idle", // idle | loading | ready | error
       token: 0, // bumped whenever a load starts or is abandoned
       ctl: null, // AbortController of the running download
@@ -357,6 +360,7 @@
   function updateChrome() {
     counter.textContent = count > 1 ? current + 1 + " / " + count : "";
     counter.hidden = count < 2;
+    info.innerHTML = photos[current].details;
     prevButton.hidden = current === 0;
     nextButton.hidden = current === count - 1;
     try {
@@ -404,6 +408,61 @@
     dismissHint();
     goTo(current + 1);
   });
+
+  // With a mouse, hide the controls (and the cursor) once it has been still
+  // for a moment, unless it is resting on one of them. Any move brings them back.
+  const IDLE_MS = 2000;
+  let idleTimer = 0;
+  function wake(e) {
+    if (e && e.pointerType && e.pointerType !== "mouse") return;
+    viewer.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (viewer.querySelector("a:hover, button:hover")) {
+        wake();
+        return;
+      }
+      viewer.classList.add("idle");
+    }, IDLE_MS);
+  }
+  if (window.matchMedia("(pointer: fine)").matches) {
+    viewer.addEventListener("pointermove", wake);
+    viewer.addEventListener("pointerdown", wake);
+    wake();
+  }
+
+  // Browsers without overflow: clip can still scroll the viewer, for example
+  // to bring a focused button into view. Keep it where it belongs.
+  viewer.addEventListener("scroll", () => {
+    viewer.scrollLeft = 0;
+    viewer.scrollTop = 0;
+  });
+
+  // The details show unless they've been turned off, and the choice is remembered.
+  const INFO_KEY = "viewerShowInfo";
+  function setInfo(show) {
+    info.hidden = !show;
+    infoToggle.setAttribute("aria-pressed", String(show));
+    infoToggle.setAttribute("aria-label", show ? "Hide photo details" : "Show photo details");
+    try {
+      localStorage.setItem(INFO_KEY, show ? "1" : "0");
+    } catch (e) {
+      // Private browsing: it just won't be remembered.
+    }
+  }
+  infoToggle.addEventListener("click", () => {
+    dismissHint();
+    setInfo(info.hidden);
+  });
+  let showInfo = true;
+  try {
+    showInfo = localStorage.getItem(INFO_KEY) !== "0";
+  } catch (e) {
+    // Private browsing: show them.
+  }
+  info.hidden = !showInfo;
+  infoToggle.setAttribute("aria-pressed", String(showInfo));
+  infoToggle.setAttribute("aria-label", showInfo ? "Hide photo details" : "Show photo details");
 
   closeLink.addEventListener("click", (e) => {
     e.preventDefault();
@@ -700,6 +759,8 @@
       usedGestures = true;
       dismissHint();
       goTo(current - 1);
+    } else if (e.key === "i") {
+      setInfo(info.hidden);
     } else if (e.key === "Escape") {
       // Without this the browser also treats Escape as "stop loading", which
       // can cancel the navigation back to the grid before it gets there.

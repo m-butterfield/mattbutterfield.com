@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -15,6 +16,11 @@ type viewerPhoto struct {
 	Src     string // the original, full resolution file
 	Preview string // the smaller version, shown while the original downloads
 	Alt     string
+	// Shown on request at the bottom of the photo, like on the photo pages.
+	Caption  string
+	Location string
+	Date     string
+	Gear     string // camera · lens · film, whichever are set
 }
 
 type photosViewerPage struct {
@@ -48,10 +54,20 @@ func photosViewer(c *gin.Context) {
 
 	var photos []*viewerPhoto
 	for i, image := range images {
+		var gear []string
+		for _, s := range []string{image.Camera, image.Lens, image.Film} {
+			if s != "" {
+				gear = append(gear, s)
+			}
+		}
 		photos = append(photos, &viewerPhoto{
-			Src:     lib.ImagesBaseURL + image.ID,
-			Preview: lib.ImagesBaseURL + image.PreviewID,
-			Alt:     photoAlt(image.Caption, i, len(images)),
+			Src:      lib.ImagesBaseURL + image.ID,
+			Preview:  lib.ImagesBaseURL + image.PreviewID,
+			Alt:      photoAlt(image.Caption, i, len(images)),
+			Caption:  image.Caption,
+			Location: image.Location,
+			Date:     image.CreatedAt.Format(dateDisplayLayout),
+			Gear:     strings.Join(gear, " · "),
 		})
 	}
 

@@ -13,7 +13,7 @@ import (
 
 func viewerTestImages() []*data.Image {
 	return []*data.Image{
-		{ID: "one.jpg", PreviewID: "one_preview.jpg", Caption: "first caption", CreatedAt: time.Date(2019, time.March, 2, 0, 0, 0, 0, time.UTC)},
+		{ID: "one.jpg", PreviewID: "one_preview.jpg", Caption: "first caption", Location: "Lake Huron", Camera: "Hasselblad", Film: "Portra 400", CreatedAt: time.Date(2019, time.March, 2, 0, 0, 0, 0, time.UTC)},
 		{ID: "two.jpg", PreviewID: "two_preview.jpg", CreatedAt: time.Date(2019, time.March, 9, 0, 0, 0, 0, time.UTC)},
 		{ID: "three.jpg", PreviewID: "three_preview.jpg", Caption: `a "quoted" <b>caption</b>`, CreatedAt: time.Date(2019, time.March, 30, 0, 0, 0, 0, time.UTC)},
 	}
@@ -73,6 +73,15 @@ func TestPhotosViewer(t *testing.T) {
 	}
 	if !strings.Contains(body, `data-alt="a &#34;quoted&#34; &lt;b&gt;caption&lt;/b&gt;"`) {
 		t.Error("Captions must be escaped")
+	}
+	// Each photo carries its details for the (i) button, like the photo pages show.
+	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p>Lake Huron · March 2 2019</p>`, `<p>Hasselblad · Portra 400</p>`, `<p>March 9 2019</p>`} {
+		if !strings.Contains(body, detail) {
+			t.Errorf("Missing photo detail: %s", detail)
+		}
+	}
+	if !strings.Contains(body, `id="info-toggle"`) {
+		t.Error("Missing the button that shows photo details")
 	}
 	if !strings.Contains(body, `<script src="/js/viewer.js" defer></script>`) || !strings.Contains(body, `href="/css/viewer.css"`) {
 		t.Error("Missing viewer script or styles")
