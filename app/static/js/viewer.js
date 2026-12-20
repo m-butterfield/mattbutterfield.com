@@ -397,25 +397,28 @@
     goTo(current + 1);
   });
 
-  const IDLE_MS = 2000;
   let idleTimer = 0;
+  let touchRevealed = false;
   function wake(e) {
-    if (e && e.pointerType && e.pointerType !== "mouse") return;
+    const touch = e && e.pointerType && e.pointerType !== "mouse";
+    if (e && e.type === "pointermove" && touch) return;
+    if (e && e.type === "pointerdown") touchRevealed = touch && viewer.classList.contains("idle");
     viewer.classList.remove("idle");
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => {
-      if (viewer.querySelector("a:hover, button:hover")) {
-        wake();
-        return;
-      }
-      viewer.classList.add("idle");
-    }, IDLE_MS);
+    idleTimer = setTimeout(
+      () => {
+        if (!touch && viewer.querySelector("a:hover, button:hover")) {
+          wake();
+          return;
+        }
+        viewer.classList.add("idle");
+      },
+      touch ? 1500 : 2000
+    );
   }
-  if (window.matchMedia("(pointer: fine)").matches) {
-    viewer.addEventListener("pointermove", wake);
-    viewer.addEventListener("pointerdown", wake);
-    wake();
-  }
+  viewer.addEventListener("pointermove", wake);
+  viewer.addEventListener("pointerdown", wake);
+  wake();
 
   // Fallback for browsers without overflow: clip.
   viewer.addEventListener("scroll", () => {
@@ -532,6 +535,8 @@
     const p = photos[current];
     const [a, b] = twoPointers();
     dragX = 0;
+    dismissX = 0;
+    dismissY = 0;
     gesture = {
       kind: "pinch",
       d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
@@ -551,6 +556,13 @@
     if (e.pointerType === "mouse" && e.button !== 0) return;
     dismissHint();
     settle();
+    // A first finger means none are down, so anything left is a lift we never heard about.
+    if (e.isPrimary && pointers.size) {
+      pointers.clear();
+      gesture = null;
+      dismissX = 0;
+      dismissY = 0;
+    }
     if (pointers.size >= 2) return;
     try {
       viewer.setPointerCapture(e.pointerId);
@@ -683,6 +695,8 @@
   viewer.addEventListener("pointercancel", (e) => endPointer(e, true));
 
   function onTap(x, y, pointerType) {
+    // A tap on hidden controls only brings them back.
+    if (touchRevealed) return;
     toggleZoom(x, y, pointerType);
   }
 
