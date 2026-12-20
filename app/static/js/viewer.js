@@ -427,6 +427,7 @@
   const INFO_KEY = "viewerShowInfo";
   function setInfo(show) {
     info.hidden = !show;
+    viewer.classList.toggle("no-info", !show);
     infoToggle.setAttribute("aria-pressed", String(show));
     infoToggle.setAttribute("aria-label", show ? "Hide photo details" : "Show photo details");
     try {
@@ -445,6 +446,7 @@
   } catch (e) {
   }
   info.hidden = !showInfo;
+  viewer.classList.toggle("no-info", !showInfo);
   infoToggle.setAttribute("aria-pressed", String(showInfo));
   infoToggle.setAttribute("aria-label", showInfo ? "Hide photo details" : "Show photo details");
 

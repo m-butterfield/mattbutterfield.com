@@ -348,3 +348,9 @@ img.no-js {
 #info b {
   font-weight: 600;
 }
+
+@media (pointer: coarse) {
+  #viewer.no-info .nav {
+    display: none;
+  }
+}
