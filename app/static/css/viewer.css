@@ -242,3 +242,49 @@ img.no-js {
     cursor: zoom-out;
   }
 }
+
+/* Previous and next buttons, for a mouse. Touch screens swipe instead. */
+.nav {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(40, 40, 40, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.nav:hover {
+  opacity: 1;
+  background: rgba(40, 40, 40, 0.7);
+}
+
+#prev {
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+}
+
+#next {
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+}
+
+@media (pointer: fine) {
+  .nav:not([hidden]) {
+    display: flex;
+  }
+}
+
+#viewer.chrome-hidden .nav {
+  opacity: 0;
+  pointer-events: none;
+}

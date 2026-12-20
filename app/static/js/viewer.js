@@ -20,6 +20,8 @@
   const stage = document.getElementById("stage");
   const closeLink = document.getElementById("close");
   const counter = document.getElementById("counter");
+  const prevButton = document.getElementById("prev");
+  const nextButton = document.getElementById("next");
   const hint = document.getElementById("hint");
   const backPath = viewer.dataset.back;
   const pathPrefix = viewer.dataset.prefix;
@@ -355,6 +357,8 @@
   function updateChrome() {
     counter.textContent = count > 1 ? current + 1 + " / " + count : "";
     counter.hidden = count < 2;
+    prevButton.hidden = current === 0;
+    nextButton.hidden = current === count - 1;
     try {
       history.replaceState(null, "", pathPrefix + (current + 1));
     } catch (e) {
@@ -391,6 +395,15 @@
     // Land on the year grid next to the photo that was being looked at.
     location.replace(backPath + "#p" + current);
   }
+
+  prevButton.addEventListener("click", () => {
+    dismissHint();
+    goTo(current - 1);
+  });
+  nextButton.addEventListener("click", () => {
+    dismissHint();
+    goTo(current + 1);
+  });
 
   closeLink.addEventListener("click", (e) => {
     e.preventDefault();
