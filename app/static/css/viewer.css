@@ -303,9 +303,8 @@ img.no-js {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 48px calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 16px)
+  padding: 0 calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 16px)
     calc(env(safe-area-inset-left, 0px) + 20px);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
   color: #fff;
   font-size: 13px;
   line-height: 1.45;
