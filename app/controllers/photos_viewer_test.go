@@ -75,10 +75,16 @@ func TestPhotosViewer(t *testing.T) {
 		t.Error("Captions must be escaped")
 	}
 	// Each photo carries its details for the (i) button, like the photo pages show.
-	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p>Lake Huron · March 2 2019</p>`, `<p>Hasselblad · Portra 400</p>`, `<p>March 9 2019</p>`} {
+	for _, detail := range []string{`<p class="info-caption">first caption</p>`, `<p>March 2 2019</p>`, `<p>Lake Huron</p>`, `<p>Camera: Hasselblad</p>`, `<p>Film: Portra 400</p>`, `<p>March 9 2019</p>`} {
 		if !strings.Contains(body, detail) {
 			t.Errorf("Missing photo detail: %s", detail)
 		}
+	}
+	if strings.Contains(body, "Lens:") {
+		t.Error("Details that aren't set must be left out")
+	}
+	if strings.Index(body, "first caption</p>") > strings.Index(body, "<p>March 2 2019</p>") || strings.Index(body, "<p>Lake Huron</p>") > strings.Index(body, "<p>Camera: Hasselblad</p>") {
+		t.Error("Details must be caption, date, location, then camera, lens and film")
 	}
 	if !strings.Contains(body, `id="info-toggle"`) {
 		t.Error("Missing the button that shows photo details")

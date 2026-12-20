@@ -1,4 +1,4 @@
-// Full screen photo viewer: swipe between photos, pinch / double tap to zoom,
+// Full screen photo viewer: swipe between photos, pinch or tap to zoom,
 // drag to look around. Every photo is downloaded at full resolution, with a
 // progress bar until it has arrived.
 (() => {
@@ -13,7 +13,6 @@
 
   const GAP = 24; // px between neighbouring photos while swiping
   const TAP_SLOP = 8; // px a finger may move and still count as a tap
-  const DOUBLE_TAP_MS = 300;
   const PROGRESS_DELAY_MS = 150; // don't flash a bar for photos that load instantly
   const HINT_KEY = "viewerHintSeen";
 
@@ -496,10 +495,12 @@
     render(true);
   }
 
-  // Zooms in on (px, py), or back out to fit if already zoomed. A double tap
-  // fills the screen; a mouse click goes to full size, one pixel of the photo
-  // per pixel of the page, like a browser showing an image on its own.
-  function toggleZoom(px, py, fullSize) {
+  // A click or tap zooms in on (px, py) to full size, or back out to fit if
+  // already zoomed. With a mouse, full size is one pixel of the photo per pixel
+  // of the page, like a browser showing an image on its own; on a touch screen
+  // it is one pixel of the photo per pixel of the screen, which is less extreme
+  // on a phone's dense, narrow display.
+  function toggleZoom(px, py, pointerType) {
     const p = photos[current];
     if (!canZoom(p)) return;
     usedGestures = true;
@@ -509,8 +510,9 @@
     }
     const fit = fitSize(p);
     const fill = Math.max(vw / fit.w, vh / fit.h);
-    const natural = p.nw / fit.w;
-    const target = fullSize && natural > 1.05 ? natural : clamp(fill, 2, maxScale(p));
+    const dpr = pointerType === "mouse" ? 1 : window.devicePixelRatio || 1;
+    const natural = p.nw / (dpr * fit.w);
+    const target = natural > 1.05 ? natural : clamp(fill, 2, maxScale(p));
     zoomAt(p, px, py, target, true);
   }
 
@@ -532,8 +534,6 @@
 
   const pointers = new Map(); // pointerId -> {x, y}
   let gesture = null;
-  let lastTap = null;
-  let tapTimer = 0;
 
   function twoPointers() {
     const it = pointers.values();
@@ -548,6 +548,8 @@
       sy: pt.y,
       tx0: p.tx,
       ty0: p.ty,
+      // Dragging a zoomed photo only looks around it; it never turns the page.
+      zoomed: p.scale > 1.01,
       moved: false,
       samples: [{ t: performance.now(), x: pt.x }],
     };
@@ -627,13 +629,13 @@
       usedGestures = true;
     }
 
-    // A zoomed photo moves with the finger until its edge, then the strip of
-    // photos takes over: the same drag pans, and at the edge, pages.
+    // A zoomed photo moves with the finger and stops at its edges. Otherwise the
+    // drag moves the strip of photos to turn the page.
     const b = bounds(p, p.scale);
     const wantX = gesture.tx0 + dx;
     p.tx = clamp(wantX, -b.x, b.x);
     p.ty = clamp(gesture.ty0 + dy, -b.y, b.y);
-    dragX = wantX - p.tx;
+    dragX = gesture.zoomed ? 0 : wantX - p.tx;
     if ((current === 0 && dragX > 0) || (current === count - 1 && dragX < 0)) dragX *= 0.3;
 
     const now = performance.now();
@@ -692,25 +694,9 @@
   viewer.addEventListener("pointerup", (e) => endPointer(e, false));
   viewer.addEventListener("pointercancel", (e) => endPointer(e, true));
 
+  // One click or tap zooms to full size and the next zooms back out.
   function onTap(x, y, pointerType) {
-    // With a mouse, one click zooms to full size and the next zooms back out.
-    if (pointerType === "mouse") {
-      toggleZoom(x, y, true);
-      return;
-    }
-    const now = performance.now();
-    if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(x - lastTap.x, y - lastTap.y) < 30) {
-      clearTimeout(tapTimer);
-      lastTap = null;
-      toggleZoom(x, y);
-      return;
-    }
-    lastTap = { t: now, x, y };
-    // A single tap shows or hides the buttons, once it can't be a double tap.
-    tapTimer = setTimeout(() => {
-      lastTap = null;
-      viewer.classList.toggle("chrome-hidden");
-    }, DOUBLE_TAP_MS);
+    toggleZoom(x, y, pointerType);
   }
 
   // Trackpad pinch (reported as ctrl + wheel) zooms; plain scrolling looks around.

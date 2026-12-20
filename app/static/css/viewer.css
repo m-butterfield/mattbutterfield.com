@@ -174,12 +174,6 @@ html body.bare {
   transition: opacity 0.2s;
 }
 
-#viewer.chrome-hidden #close,
-#viewer.chrome-hidden #counter {
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* First visit instructions. */
 #hint {
   position: absolute;
@@ -288,11 +282,6 @@ img.no-js {
   }
 }
 
-#viewer.chrome-hidden .nav {
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Photo details: on by default, toggled with the (i) button or the i key. */
 #info-toggle {
   position: absolute;
@@ -346,11 +335,6 @@ img.no-js {
   font-size: 15px;
   opacity: 1;
   margin-bottom: 2px;
-}
-
-#viewer.chrome-hidden #info-toggle {
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* With a mouse, the controls fade out when it stops moving and come back as
