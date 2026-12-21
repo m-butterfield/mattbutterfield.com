@@ -817,7 +817,7 @@
     } catch (e) {
     }
     if (!window.matchMedia("(pointer: coarse)").matches) {
-      document.getElementById("hint-zoom").textContent = "Click or scroll to zoom";
+      document.getElementById("hint-zoom").textContent = "Click or press z to zoom";
       document.getElementById("hint-swipe").textContent = "Drag or use arrow keys for the next photo";
     }
     hint.hidden = false;
