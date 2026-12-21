@@ -28,6 +28,8 @@ func router() (*gin.Engine, error) {
 	r.GET("/heatmap", heatmap)
 	r.GET("/music", music)
 	r.GET("/photos", photos)
+	r.GET("/photos/:year", photosYear)
+	r.GET("/photos/:year/:number", photosViewer)
 	r.POST("/strava_webhook", stravaWebhook)
 	//r.GET("/strava_webhook", stravaWebhook) // needed if adding new webhook subscription
 	r.GET("/video", video)
@@ -50,7 +52,11 @@ func router() (*gin.Engine, error) {
 }
 
 func addStaticHandler(r *gin.Engine, prefix string, fileServer http.Handler) {
-	handler := func(c *gin.Context) { fileServer.ServeHTTP(c.Writer, c.Request) }
+	handler := func(c *gin.Context) {
+		// So a deploy never pairs new pages with stale css or js.
+		c.Header("Cache-Control", "no-cache")
+		fileServer.ServeHTTP(c.Writer, c.Request)
+	}
 	pattern := path.Join(prefix, "/*filepath")
 	r.GET(pattern, handler)
 	r.HEAD(pattern, handler)

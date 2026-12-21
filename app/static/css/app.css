@@ -77,6 +77,52 @@ code {
   tab-size: 4;
 }
 
+body.bare {
+  margin: 0;
+}
+
+body.bare #body-div {
+  padding-bottom: 0;
+  align-content: start;
+}
+
+.photo-grid-title,
+.photo-grid {
+  grid-column: 1 / 4;
+  width: 100%;
+  max-width: 935px;
+  justify-self: center;
+}
+
+.photo-grid-title {
+  box-sizing: border-box;
+  padding: 0 1rem;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.photo-grid a {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background-color: #383838;
+}
+
+.photo-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  /* Crops the film borders. */
+  transform: scale(1.1);
+}
+
 .photo-filters {
   display: flex;
   gap: 0.5rem;

@@ -27,6 +27,21 @@ func (s *ds) GetImagesByTag(names []string, before time.Time, limit int) ([]*Ima
 	return images, nil
 }
 
+func (s *ds) GetImagesByTagBetween(name string, start, end time.Time) ([]*Image, error) {
+	var images []*Image
+	tx := s.db.
+		Preload("Tags").
+		Joins("JOIN image_tags ON image_tags.image_id = images.id").
+		Where("image_tags.tag_name = ?", name).
+		Where("images.created_at >= ? AND images.created_at < ?", start, end).
+		Order("images.created_at ASC, images.id ASC").
+		Find(&images)
+	if tx.Error != nil {
+		return nil, tx.Error
+	}
+	return images, nil
+}
+
 func (s *ds) GetAllTags() ([]*Tag, error) {
 	var tags []*Tag
 	tx := s.db.Order("name ASC").Find(&tags)

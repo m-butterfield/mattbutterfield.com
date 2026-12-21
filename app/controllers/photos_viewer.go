@@ -1,0 +1,105 @@
+package controllers
+
+import (
+	"fmt"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/m-butterfield/mattbutterfield.com/app/data"
+	"github.com/m-butterfield/mattbutterfield.com/app/lib"
+)
+
+type viewerPhoto struct {
+	Src      string
+	Page     string
+	Alt      string
+	Caption  string
+	Date     string
+	Location string
+	Camera   string
+	Lens     string
+	Film     string
+}
+
+type photosViewerPage struct {
+	*basePage
+	BackPath   string // the year page, where the close button goes
+	PathPrefix string // photo N of the year lives at PathPrefix + N
+	Start      int    // index into Photos of the photo that was asked for
+	Photos     []*viewerPhoto
+}
+
+func photosViewer(c *gin.Context) {
+	year, yearOK := parseYear(c.Param("year"))
+	number, numberOK := parsePhotoNumber(c.Param("number"))
+	if !yearOK || !numberOK {
+		c.String(http.StatusNotFound, "not found")
+		return
+	}
+
+	images, err := filmPhotosOfYear(year)
+	if err != nil {
+		lib.InternalError(err, c)
+		return
+	}
+	if number > len(images) {
+		c.String(http.StatusNotFound, "not found")
+		return
+	}
+
+	var photos []*viewerPhoto
+	for i, image := range images {
+		photos = append(photos, &viewerPhoto{
+			Src:      lib.ImagesBaseURL + image.ID,
+			Page:     makeImagePath(image.ID),
+			Alt:      photoAlt(image.Caption, i, len(images)),
+			Caption:  image.Caption,
+			Date:     image.CreatedAt.Format("2006/01/02"),
+			Location: image.Location,
+			Camera:   image.Camera,
+			Lens:     image.Lens,
+			Film:     image.Film,
+		})
+	}
+
+	page := makeBasePage(c)
+	page.Bare = true
+	body, err := templateRender("photos/viewer", &photosViewerPage{
+		basePage:   page,
+		BackPath:   fmt.Sprintf("/photos/%d", year),
+		PathPrefix: fmt.Sprintf("/photos/%d/", year),
+		Start:      number - 1,
+		Photos:     photos,
+	})
+	if err != nil {
+		lib.InternalError(err, c)
+		return
+	}
+	c.Render(200, body)
+}
+
+func filmPhotosOfYear(year int) ([]*data.Image, error) {
+	start := time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC)
+	return ds.GetImagesByTagBetween(filmTag, start, start.AddDate(1, 0, 0))
+}
+
+func photoViewerPath(year int, n int) string {
+	return fmt.Sprintf("/photos/%d/%d", year, n)
+}
+
+func photoAlt(caption string, i, count int) string {
+	if caption != "" {
+		return caption
+	}
+	return fmt.Sprintf("Photo %d of %d", i+1, count)
+}
+
+func parsePhotoNumber(s string) (int, bool) {
+	n, err := strconv.Atoi(s)
+	if err != nil || n < 1 || strconv.Itoa(n) != s {
+		return 0, false
+	}
+	return n, true
+}

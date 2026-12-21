@@ -1,0 +1,12 @@
+{{ template "base" . }}
+{{ define "head" }}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{ end }}
+{{ define "main" }}
+<h1 class="photo-grid-title">{{ .PhotoYear }} film photos</h1>
+<div class="photo-grid">
+  {{ range $i, $_ := .Photos }}
+  <a id="p{{ $i }}" href="{{ .Path }}"><img src="{{ .Preview }}" alt="{{ .Alt }}" loading="lazy" decoding="async"></a>
+  {{ end }}
+</div>
+{{ end }}

@@ -27,6 +27,22 @@ resource "google_storage_bucket" "images" {
   name                        = "images.mattbutterfield.com"
   location                    = "US"
   uniform_bucket_level_access = true
+
+  # Lets the photo viewer fetch() originals to show download progress.
+  cors {
+    max_age_seconds = 3600
+    method = [
+      "GET",
+      "HEAD",
+    ]
+    origin = [
+      "*",
+    ]
+    response_header = [
+      "Content-Type",
+      "Content-Length",
+    ]
+  }
 }
 
 resource "google_storage_bucket_iam_member" "images_public" {

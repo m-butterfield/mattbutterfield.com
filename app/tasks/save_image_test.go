@@ -33,11 +33,11 @@ func TestProcessImagePreservesOriginal(t *testing.T) {
 		wantHeight    int
 		orientation   byte
 	}{
-		{"landscape", 2000, 1000, 1000, 500, 0},
-		{"portrait", 1000, 2000, 600, 1200, 0},
-		{"both limits", 2000, 3000, 800, 1200, 0},
+		{"landscape", 4000, 2000, 2000, 1000, 0},
+		{"portrait", 2000, 4000, 1200, 2400, 0},
+		{"both limits", 4000, 6000, 1600, 2400, 0},
 		{"small", 100, 200, 100, 200, 0},
-		{"resize after EXIF rotation", 2000, 1000, 600, 1200, 6},
+		{"resize after EXIF rotation", 4000, 2000, 1200, 2400, 6},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			img := image.NewRGBA(image.Rect(0, 0, tc.width, tc.height))
