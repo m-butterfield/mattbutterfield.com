@@ -59,15 +59,17 @@ func TestPhotosViewer(t *testing.T) {
 		if !strings.Contains(body, `data-page="`+makeImagePath(id+".jpg")+`"`) {
 			t.Errorf("missing original page link for %s", id)
 		}
-		preview := `data-preview="` + lib.ImagesBaseURL + id + `_preview.jpg"`
 		i := strings.Index(body, src)
-		if i < 0 || !strings.Contains(body, preview) {
+		if i < 0 {
 			t.Errorf("Missing photo: %s", id)
 		}
 		if i < last {
 			t.Errorf("Photos must be in the same order as the year grid: %s", id)
 		}
 		last = i
+	}
+	if strings.Contains(body, "_preview.jpg") {
+		t.Error("The viewer only loads originals; previews are for the grid")
 	}
 	if !strings.Contains(body, `data-alt="first caption"`) || !strings.Contains(body, `data-alt="Photo 2 of 3"`) {
 		t.Error("Photos use their caption as alt text, or a numbered fallback")

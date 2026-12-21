@@ -4,9 +4,6 @@
   const viewer = document.getElementById("viewer");
   if (!viewer) return;
 
-  // Show the cached preview while the original downloads.
-  const SHOW_PREVIEW_WHILE_LOADING = true;
-
   const GAP = 24;
   const TAP_SLOP = 8;
   const PROGRESS_DELAY_MS = 150;
@@ -30,7 +27,6 @@
     (li, i) => ({
       i,
       src: li.dataset.src,
-      preview: li.dataset.preview,
       page: li.dataset.page,
       alt: li.dataset.alt,
       details: li.innerHTML, // escaped by the server
@@ -157,15 +153,6 @@
     pan.className = "pan";
     slide.appendChild(pan);
 
-    if (SHOW_PREVIEW_WHILE_LOADING && p.preview && !p.img) {
-      const preview = document.createElement("img");
-      preview.className = "preview";
-      preview.alt = p.alt;
-      preview.draggable = false;
-      preview.src = p.preview;
-      pan.appendChild(preview);
-    }
-
     const bar = document.createElement("div");
     bar.className = "progress";
     bar.appendChild(document.createElement("i"));
@@ -222,10 +209,6 @@
     p.img.alt = p.alt;
     p.img.draggable = false;
     p.pan.appendChild(p.img);
-    requestAnimationFrame(() => {
-      const preview = p.pan && p.pan.querySelector("img.preview");
-      if (preview) preview.remove();
-    });
   }
 
   function showError(p) {

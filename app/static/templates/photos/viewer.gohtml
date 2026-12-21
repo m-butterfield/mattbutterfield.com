@@ -9,7 +9,7 @@
 <div id="viewer" data-start="{{ .Start }}" data-back="{{ .BackPath }}" data-prefix="{{ .PathPrefix }}">
   <ol id="photos" hidden>
     {{ range .Photos }}
-    <li data-src="{{ .Src }}" data-preview="{{ .Preview }}" data-page="{{ .Page }}" data-alt="{{ .Alt }}">
+    <li data-src="{{ .Src }}" data-page="{{ .Page }}" data-alt="{{ .Alt }}">
       {{ with .Caption }}<p class="info-caption">{{ . }}</p>{{ end }}
       {{ with .Location }}<p><b>Location:</b> {{ . }}</p>{{ end }}
       <p><b>Date:</b> {{ .Date }}</p>

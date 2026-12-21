@@ -12,8 +12,7 @@ import (
 )
 
 type viewerPhoto struct {
-	Src      string // the original, full resolution file
-	Preview  string // the smaller version, shown while the original downloads
+	Src      string
 	Page     string
 	Alt      string
 	Caption  string
@@ -54,7 +53,6 @@ func photosViewer(c *gin.Context) {
 	for i, image := range images {
 		photos = append(photos, &viewerPhoto{
 			Src:      lib.ImagesBaseURL + image.ID,
-			Preview:  lib.ImagesBaseURL + image.PreviewID,
 			Page:     makeImagePath(image.ID),
 			Alt:      photoAlt(image.Caption, i, len(images)),
 			Caption:  image.Caption,
